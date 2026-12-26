@@ -15,6 +15,7 @@
     "format:check": "prettier --check .",
     "test": "node --test tests/*.test.mjs",
     "smoke": "node tests/smoke.mjs",
+    "test:partner": "node tests/partner-flow.mjs",
     "test:commerce": "node tests/commerce-flow.mjs",
     "test:buyer": "node tests/buyer-flow.mjs"
   },

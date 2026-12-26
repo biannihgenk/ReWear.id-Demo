@@ -1,3 +1,4 @@
+import { closed } from "@/domain/commerce";
 import Link from "next/link";
 import { recommend } from "@/domain/buyer";
 import { designById, looks, makers } from "@/data/catalog";
@@ -16,7 +17,7 @@ import {
 
 export function Home() {
   const { state } = useBuyer();
-  const active = state.commerce.orders.find((o) => o.status !== "completed");
+  const active = state.commerce.orders.find((o) => !closed(o));
   const latest = state.history[0];
   return (
     <>

@@ -13,6 +13,12 @@ Sumber nilai komisi adalah `businessRules.sewingCommissionPercent` di src/config
 
 Satu draf menjadi satu pesanan saat dibayar. Mitra memvalidasi desain dan mengirim pola. Revisi membutuhkan pengajuan ulang. Hanya Buyer boleh menyetujui versi terbaru. Urutan berikutnya adalah potong, jahit, siap, pengiriman jika memakai kurir, serah terima dan konfirmasi Buyer. Penyelesaian mencatat komisi atas jasa, hak jasa mitra dan 50 poin sekali. Penukaran 50 poin mengurangi total Rp5.000 tanpa mengubah dasar komisi. Nominal, poin, kuota dan tarif demo diatur melalui `businessRules`.
 
+## Operasi mitra 04A
+
+Komisi dan upah memakai harga jasa yang tersimpan. Estimasi ditahan setelah penerimaan, lalu menjadi upah saat Buyer mengonfirmasi selesai. Penolakan beralasan mengembalikan dana demo dan poin. Pembatalan setelah kain diterima memerlukan persetujuan Buyer. Keduanya tanpa komisi.
+
+Penerimaan kain mendahului tiga pemeriksaan fisik. Penyesuaian dan revisi memerlukan persetujuan pola terbaru. Pemotongan, jahit, pengemasan, kesiapan, pengiriman opsional dan serah terima berjalan berurutan. Aksi mitra memeriksa profil aktif, pemilik dan versi pesanan. Ketika portal mengambil alih, simulasi tindakan mitra pada Buyer berganti menjadi tautan ke portal.
+
 ## Siklus pesanan usulan untuk produksi
 
 | Asal        | Aksi dan syarat                                                 | Tujuan                                    |

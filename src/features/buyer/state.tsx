@@ -22,7 +22,13 @@ export function useBuyer() {
   if (!store) throw Error("BuyerProvider required");
   return store;
 }
-export function BuyerProvider({ children }: { children: ReactNode }) {
+export function BuyerProvider({
+  children,
+  loading = "Menyiapkan koleksimu…",
+}: {
+  children: ReactNode;
+  loading?: string;
+}) {
   const [state, setState] = useState<Buyer | null>(null);
   const fallback = useRef<Buyer | null>(null);
   const [temporary, setTemporary] = useState(false);
@@ -57,7 +63,7 @@ export function BuyerProvider({ children }: { children: ReactNode }) {
   if (!state)
     return (
       <p className="py-16 text-center text-muted" role="status">
-        Menyiapkan koleksimu…
+        {loading}
       </p>
     );
   async function update(edit: Edit) {

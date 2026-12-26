@@ -99,7 +99,11 @@ try {
   await inspect("confirmation");
   await page.goto(checkout);
   await visit("Lacak pesanan");
-  await tap("Validasi kelayakan desain", "Periksa kain dan kirim pola");
+  await tap(
+    "Validasi kelayakan desain",
+    "Konfirmasi kain diterima",
+    "Periksa kain dan kirim pola",
+  );
   await button("Setujui pola").waitFor();
   await inspect("inspection");
   assert.equal(await button("Mulai pemotongan").count(), 0);
@@ -122,9 +126,10 @@ try {
     "Mulai pemotongan",
     "Mulai menjahit",
   );
-  await button("Selesaikan jahitan").waitFor();
+  await button("Mulai mengemas").waitFor();
   await inspect("sewing");
   await tap(
+    "Mulai mengemas",
     "Selesaikan jahitan",
     "Kirim dengan kurir",
     "Serahkan pakaian",

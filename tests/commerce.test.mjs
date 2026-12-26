@@ -31,6 +31,9 @@ const step = (order, status, actor = "partner", note = "") =>
     actor,
     order.events.length + 2,
     note,
+    status === "inspection"
+      ? { fibres: true, seams: true, dimensions: true, decision: "safe" }
+      : undefined,
   );
 test("Payment consumes exactly one checkout and rejects stale terms, missing design and insufficient points", () => {
   const { history, c, draft, paid, order } = setup();
@@ -50,7 +53,7 @@ test("Payment consumes exactly one checkout and rejects stale terms, missing des
 });
 test("Cutting needs buyer approval on the latest inspection, even after revision", () => {
   const { order } = setup();
-  const check = step(step(order, "accepted"), "inspection");
+  const check = step(step(step(order, "accepted"), "received"), "inspection");
   assert.equal(step(check, "cutting"), check);
   assert.equal(step(check, "approved"), check);
   assert.equal(step(check, "revision", "buyer", " "), check);
@@ -72,11 +75,11 @@ for (const handover of ["direct", "courier"])
     () => {
       const { history, paid, order } = setup(handover);
       let result = step(
-        step(step(order, "accepted"), "inspection"),
+        step(step(step(order, "accepted"), "received"), "inspection"),
         "approved",
         "buyer",
       );
-      for (const status of ["cutting", "sewing", "ready"])
+      for (const status of ["cutting", "sewing", "packing", "ready"])
         result = step(result, status);
       if (handover === "courier") {
         assert.equal(step(result, "delivered"), result);

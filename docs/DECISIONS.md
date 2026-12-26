@@ -22,3 +22,7 @@
 ## Phase 03B
 
 Satu transaksi IndexedDB mengonsumsi ID checkout dan menyimpan harga beserta pilihan desain. Status, pembayaran, ulasan dan komisi berbagi satu model lintas peran. Saldo dan notifikasi diturunkan dari catatan tersebut. Konfirmasi memakai dialog native dengan dukungan Escape. Status pesanan diumumkan lewat judul agar umpan balik tidak menutupi tombol persetujuan di layar kecil.
+
+## Phase 04A
+
+Portal memakai snapshot IndexedDB dan transisi yang sama dengan Buyer. Tidak ada salinan antrean atau saldo terpisah. Profil demo berlaku lokal dan tidak menyediakan autentikasi. Checklist pemeriksaan dan keputusan disimpan dalam peristiwa pesanan. Dialog penolakan menjaga alasan dan tombol tetap terlihat pada layar kecil.

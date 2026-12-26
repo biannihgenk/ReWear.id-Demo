@@ -85,7 +85,7 @@ export function SessionStatus() {
       >
         <h2 id="reset-title">Reset demo?</h2>
         <p className="my-4 text-body" id="reset-info">
-          Pilihan peran, foto, riwayat, dan koleksi demo di browser ini akan
+          Profil, pesanan, foto, riwayat, dan koleksi demo di browser ini akan
           dihapus. Kredit kembali ke saldo awal.
         </p>
         <div className="flex flex-wrap justify-end gap-2">

@@ -1,6 +1,7 @@
 // Adjustable demo amounts in integer rupiah. Commission applies only to completed sewing.
 export const businessRules = {
   sewingCommissionPercent: 10,
+  measurementToleranceCm: 2,
   courierFee: 15000,
   materials: {
     Batik: 12000,

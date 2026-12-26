@@ -5,7 +5,7 @@ import Link from "next/link";
 import styles from "./frame.module.css";
 
 export function AppFrame({ children }: { children: React.ReactNode }) {
-  if (usePathname() === "/buyer") return <>{children}</>;
+  if (["/buyer", "/partner"].includes(usePathname())) return <>{children}</>;
   return (
     <div className={styles.frame}>
       <header className="flex items-center justify-between gap-3">

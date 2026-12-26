@@ -14,6 +14,11 @@ export type Checkout = {
 };
 export const labels = {
   paid: "Pembayaran diterima",
+  rejected: "Pesanan ditolak",
+  received: "Kain diterima mitra",
+  cancelPending: "Permintaan pembatalan",
+  cancelled: "Pesanan dibatalkan",
+  packing: "Pengemasan",
   accepted: "Desain layak dikerjakan",
   inspection: "Menunggu persetujuan pola",
   revision: "Revisi diminta",
@@ -27,7 +32,14 @@ export const labels = {
 };
 export type Status = keyof typeof labels;
 type Actor = "buyer" | "partner";
+export type Inspection = {
+  fibres: boolean;
+  seams: boolean;
+  dimensions: boolean;
+  decision: "safe" | "adjust" | "cancel";
+};
 export type OrderEvent = {
+  inspection?: Inspection;
   status: Status;
   at: number;
   actor: Actor;
@@ -36,6 +48,9 @@ export type OrderEvent = {
 export type Review = { stars: number; comment: string; at: number };
 export type Order = Checkout & {
   buyerId: string;
+  buyerName?: string;
+  managed?: boolean;
+  refund?: { amount: number; points: number; at: number };
   concept: Concept;
   measurements: Measurements | null;
   quote: ReturnType<typeof quote>;
@@ -57,6 +72,7 @@ export type Ticket = {
   at: number;
 };
 export type Commerce = {
+  portal?: { makerId: string; active: boolean };
   version: 1;
   name: string;
   measurements: Measurements | null;
@@ -91,7 +107,11 @@ export function validMeasurements(m: Measurements) {
 }
 export function balance(c: Commerce) {
   return c.orders.reduce(
-    (total, o) => total + (o.settlement?.points ?? 0) - o.quote.pointsUsed,
+    (total, o) =>
+      total +
+      (o.settlement?.points ?? 0) -
+      o.quote.pointsUsed +
+      (o.refund?.points ?? 0),
     0,
   );
 }
@@ -167,6 +187,7 @@ export function pay(
   const order: Order = {
     ...draft,
     buyerId: "demo-buyer",
+    buyerName: c.name,
     concept,
     measurements: c.measurements,
     quote: price,
@@ -190,20 +211,31 @@ export function pay(
 export function nextStatuses(order: Order): Status[] {
   switch (order.status) {
     case "paid":
-      return ["accepted"];
+      return ["accepted", "rejected"];
     case "accepted":
+      return ["received"];
+    case "received":
     case "revision":
-      return ["inspection"];
+      return ["inspection", "cancelPending"];
+    case "cancelPending":
+      return ["cancelled", "revision"];
+    case "cancelled":
+    case "rejected":
+      return [];
     case "inspection":
       return ["approved", "revision"];
     case "approved":
-      return order.events.at(-1)?.status === "approved" &&
+      return order.events.at(-2)?.status === "inspection" &&
+        (!order.managed || !!order.events.at(-2)?.inspection) &&
+        order.events.at(-1)?.status === "approved" &&
         order.events.at(-1)?.actor === "buyer"
         ? ["cutting"]
         : [];
     case "cutting":
       return ["sewing"];
     case "sewing":
+      return ["packing"];
+    case "packing":
       return ["ready"];
     case "ready":
       return [order.handover === "courier" ? "shipping" : "delivered"];
@@ -216,7 +248,7 @@ export function nextStatuses(order: Order): Status[] {
   }
 }
 export const actorFor = (target: Status): Actor =>
-  ["approved", "revision", "completed", "paid"].includes(target)
+  ["approved", "revision", "completed", "paid", "cancelled"].includes(target)
     ? "buyer"
     : "partner";
 export function amend(
@@ -226,6 +258,12 @@ export function amend(
 ): Commerce {
   return { ...c, orders: c.orders.map((o) => (o.id === id ? edit(o) : o)) };
 }
+export const closed = (o: Order) =>
+  ["completed", "cancelled", "rejected"].includes(o.status);
+export function earnings(price: Order["quote"]) {
+  const commission = Math.round((price.sewing * price.commissionPercent) / 100);
+  return { commission, makerNet: price.sewing - commission };
+}
 export function transition(
   order: Order,
   version: number,
@@ -233,6 +271,7 @@ export function transition(
   actor: Actor,
   at: number,
   note = "",
+  inspection?: Inspection,
 ): Order {
   if (
     version !== order.events.length ||
@@ -240,29 +279,49 @@ export function transition(
     actorFor(target) !== actor
   )
     return order;
-  if (target === "revision" && (!note.trim() || note.length > 400))
+  if (
+    note.length > 400 ||
+    (["revision", "rejected", "cancelPending"].includes(target) && !note.trim())
+  )
     return order;
   const event: OrderEvent = { status: target, actor, at, note: note.trim() };
-  if (target === "inspection") {
+  if (target === "inspection" || target === "cancelPending") {
+    if (!inspection?.fibres || !inspection.seams || !inspection.dimensions)
+      return order;
+    const allowed =
+      target === "cancelPending" ? ["cancel"] : ["safe", "adjust"];
+    if (
+      !allowed.includes(inspection.decision) ||
+      (inspection.decision === "adjust" && !note.trim())
+    )
+      return order;
+    event.inspection = inspection;
+    if (inspection.decision === "adjust")
+      event.note = "Usulan penyesuaian · " + note.trim();
+  }
+  if (target === "inspection" && !event.note) {
     const revision = order.events.at(-1);
     event.note =
       revision?.status === "revision"
         ? "Pola disesuaikan mengikuti permintaanmu: " + revision.note
         : "Kain layak diolah. " + designById(order.concept.design)!.detail;
   }
-  const updated = {
+  const updated: Order = {
     ...order,
     status: target,
     events: [...order.events, event],
   };
   if (target === "completed" && !order.settlement) {
-    const commission = Math.round(
-      (order.quote.sewing * order.quote.commissionPercent) / 100,
-    );
     updated.settlement = {
-      commission,
-      makerNet: order.quote.sewing - commission,
+      ...earnings(order.quote),
       points: rules.completionPoints,
+      at,
+    };
+  }
+  if (target === "rejected" || target === "cancelled") {
+    updated.refund = {
+      amount: order.payment.amount,
+      points: order.quote.pointsUsed,
       at,
     };
   }
@@ -315,6 +374,13 @@ function validOrder(o: Order) {
     o.quote.total >= 0 &&
     o.payment?.amount === o.quote.total &&
     o.payment.simulated === true &&
+    (o.managed === undefined || typeof o.managed === "boolean") &&
+    (o.buyerName === undefined || typeof o.buyerName === "string") &&
+    (["cancelled", "rejected"].includes(o.status)
+      ? o.refund?.amount === o.payment.amount &&
+        o.refund.points === o.quote.pointsUsed &&
+        Number.isFinite(o.refund.at)
+      : !o.refund) &&
     Number.isSafeInteger(o.quote.pointsUsed) &&
     Array.isArray(o.events) &&
     o.events[0]?.status === "paid" &&
@@ -335,6 +401,9 @@ export function validCommerce(value: unknown): value is Commerce {
   const c = value as Commerce | undefined;
   return (
     c?.version === 1 &&
+    (!c.portal ||
+      (!!makerById(c.portal.makerId) &&
+        typeof c.portal.active === "boolean")) &&
     typeof c.name === "string" &&
     typeof c.plus === "boolean" &&
     (c.measurements === null ||

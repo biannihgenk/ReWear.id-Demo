@@ -1,6 +1,6 @@
 # Roadmap
 
-Perubahan fase mengikuti arahan pemilik produk. Phase 01, 02, 03A dan 03B sudah diimplementasikan. Tahap 03A mencakup eksplorasi desain hingga konsep tersimpan dan pratinjau mitra.
+Perubahan fase mengikuti arahan pemilik produk. Phase 01, 02, 03A, 03B dan 04A sudah diimplementasikan. Tahap 03A mencakup eksplorasi desain hingga konsep tersimpan dan pratinjau mitra.
 
 | Fase                         | Prasyarat                                                  | Hasil dan kriteria penerimaan                                                                                                                                                                   |
 | ---------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,4 +14,4 @@ Perubahan fase mengikuti arahan pemilik produk. Phase 01, 02, 03A dan 03B sudah 
 | 08 · Deployment              | Persetujuan publikasi dan pemeriksaan aset                 | URL demo HTTPS teruji dari browser bersih, preview internal tertutup, data terisolasi dan prosedur pemulihan diuji.                                                                             |
 | 09 · Komersial               | Validasi bisnis, keamanan, biaya dan persetujuan integrasi | Rilis bertahap autentikasi, database, otorisasi, sinkronisasi, verifikasi mitra, AI, pembayaran, logistik, monitoring dan desktop. Setiap integrasi melewati uji izin, kegagalan dan pemulihan. |
 
-Phase 03B mencakup pemesanan hingga ulasan dan poin. Tahap berikutnya menghubungkan tindakan mitra ke Partner POV.
+Phase 03B mencakup pemesanan hingga ulasan dan poin. Phase 04A menghubungkan operasi mitra. Usulan 04B meliputi pengelolaan portofolio, dompet dan layanan pascapesanan.

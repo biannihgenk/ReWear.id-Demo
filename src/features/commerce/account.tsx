@@ -95,6 +95,9 @@ export function Rewards() {
       ...(o.settlement
         ? [{ at: o.settlement.at, points: o.settlement.points, order: o }]
         : []),
+      ...(o.refund?.points
+        ? [{ at: o.refund.at, points: o.refund.points, order: o }]
+        : []),
       ...(o.quote.pointsUsed
         ? [{ at: o.payment.at, points: -o.quote.pointsUsed, order: o }]
         : []),

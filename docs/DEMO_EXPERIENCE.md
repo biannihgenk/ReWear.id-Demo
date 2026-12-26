@@ -3,7 +3,7 @@
 ## Alur yang berfungsi
 
 1. Buka /demo tanpa akun. Pilih Buyer, Fashion Maker atau Administrator. Setiap pilihan menampilkan identitas fiktif dan peran.
-2. Buyer dapat mencoba pemesanan. Halaman Partner dan Admin masih berupa pratinjau. Peran tersimpan saat halaman dibuka termasuk lewat URL langsung.
+2. Buyer dapat mencoba pemesanan. Mitra dapat menangani pesanan. Halaman Admin masih berupa pratinjau. Peran tersimpan saat halaman dibuka termasuk lewat URL langsung.
 3. Pakai Ganti peran untuk berpindah langsung, atau kembali ke gateway melalui logo. Periksa nama terakhir, muat ulang lalu buka peran lain. Data disimpan di browser dengan origin yang sama tanpa masa kedaluwarsa otomatis.
 4. Pilih Reset. Batal atau Escape menutup dialog. Reset menghapus pilihan peran serta data Buyer di browser ini. Akses diblokir, data rusak dan kegagalan menyimpan menghasilkan pemberitahuan. Navigasi tetap bisa digunakan.
 
@@ -27,3 +27,9 @@ Pembayaran, pengiriman dan AI dalam skenario perlu label simulasi. Studio dan pe
 Dari hasil Studio pilih Lihat penjahit lokal, pilih mitra, lalu pesan. Di Checkout pilih penyerahan dan periksa biaya. Setelah bayar simulasi, buka Lacak pesanan. Jalankan tindakan mitra berlabel simulasi hingga pengecekan pola. Coba revisi, kirim pola baru, lalu setujui dan lanjutkan sampai penerimaan. Beri ulasan dan cek Eco-Points melalui Profil. Pengaduan hanya dicatat di perangkat ini.
 
 Tambahan 18 WebP lokal siap demo mencakup empat atelier, satu potret, enam pakaian awal, katun, pemeriksaan, jahitan, kemasan dan tiga ilustrasi. Seluruh 41 gambar Buyer merupakan visual generatif untuk demo. Portofolio dan foto proses bersifat ilustratif. Hasil akhir menggunakan kembali desain katalog pilihan dan revisi ditampilkan sebagai teks.
+
+## Fashion Maker · Phase 04A
+
+Masuk dan daftar menyimulasikan kurasi profil fiktif. Ganti penjahit lewat Profil mitra. Setiap dasbor hanya menampilkan pesanan mitranya. Pilihan latihan menambahkan contoh ke riwayat bersama tanpa memakai kredit Studio. Reset demo juga menghapus sesi mitra dan contoh tersebut.
+
+Sembilan WebP di `public/partner` meliputi penjahit, atelier, proses, alat, inspeksi, sketsa, pasangan kemeja dan ilustrasi kosong. Semua siap untuk demo dan bersifat ilustratif. Tech-Pack mencetak skema SVG dari kategori desain dan estimasi ukuran. Verifikasi ukuran fisik sebelum digunakan. Escrow, pengembalian, upah dan kurasi hanyalah simulasi lokal.

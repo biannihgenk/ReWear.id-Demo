@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/controls";
 import { designById, makerById, rupiah } from "@/data/catalog";
 import {
+  closed,
   actorFor,
   labels,
   nextStatuses,
@@ -30,12 +31,16 @@ export function Orders() {
   const list = c.orders.filter(
     (o) =>
       filter === "Semua" ||
-      (o.status === "completed") === (filter === "Selesai"),
+      (filter === "Selesai"
+        ? o.status === "completed"
+        : filter === "Dibatalkan"
+          ? !!o.refund
+          : !closed(o)),
   );
   return (
     <>
       <div className="chips">
-        {["Semua", "Berjalan", "Selesai"].map((label) => (
+        {["Semua", "Berjalan", "Selesai", "Dibatalkan"].map((label) => (
           <button
             key={label}
             aria-pressed={filter === label}
@@ -84,6 +89,8 @@ export function Orders() {
 }
 const steps: Partial<Record<Status, string>> = {
   accepted: "Validasi kelayakan desain",
+  received: "Konfirmasi kain diterima",
+  packing: "Mulai mengemas",
   inspection: "Periksa kain dan kirim pola",
   cutting: "Mulai pemotongan",
   sewing: "Mulai menjahit",
@@ -92,6 +99,13 @@ const steps: Partial<Record<Status, string>> = {
   delivered: "Serahkan pakaian",
 };
 const instructions: Record<Status, string> = {
+  rejected:
+    "Mitra menolak pesanan. Dana dan poin yang dipakai dikembalikan dalam simulasi.",
+  cancelled: "Dana dan poin yang dipakai sudah dikembalikan dalam simulasi.",
+  cancelPending:
+    "Mitra mengusulkan pembatalan sebelum pemotongan. Setujui untuk mengembalikan dana dan poin, atau minta revisi.",
+  received: "Mitra memeriksa serat, sambungan, dan kecukupan bahan.",
+  packing: "Mitra sedang mengemas pakaianmu.",
   paid: "Penjahit meninjau spesifikasi, ukuran, dan desain pilihanmu.",
   accepted:
     "Desain dapat dikerjakan. Serahkan pakaian untuk pemeriksaan kondisi kain.",
@@ -128,6 +142,9 @@ function Actions({ order }: { order: Order }) {
         actorFor(target),
         Date.now(),
         target === "revision" ? note : "",
+        target === "inspection"
+          ? { fibres: true, seams: true, dimensions: true, decision: "safe" }
+          : undefined,
       ),
     );
     const current = data.orders.find((o) => o.id === order.id);
@@ -136,13 +153,17 @@ function Actions({ order }: { order: Order }) {
       notify("Status sudah berubah. Cek kembali pesanan.");
     window.scrollTo(0, 0);
   }
-  if (next === "approved")
+  if (next === "approved" || next === "cancelled")
     return (
       <section className="approval">
-        <h3>
-          {designById(order.concept.design)?.title} · Pola{" "}
-          {order.events.filter((e) => e.status === "inspection").length}
-        </h3>
+        {next === "cancelled" ? (
+          <h3>Alasan pembatalan</h3>
+        ) : (
+          <h3>
+            {designById(order.concept.design)?.title} · Pola{" "}
+            {order.events.filter((e) => e.status === "inspection").length}
+          </h3>
+        )}
         <p>{order.events.at(-1)?.note}</p>
         <p className="micro">
           Bahan {order.concept.material} · Harga tetap{" "}
@@ -188,18 +209,34 @@ function Actions({ order }: { order: Order }) {
           </>
         ) : (
           <div className="approval-actions">
-            <Confirm
-              title="Setujui pola ini?"
-              label="Setujui pola"
-              confirm="Setujui pemotongan"
-              disabled={busy}
-              onConfirm={() => advance("approved")}
-            >
-              <p>
-                Penjahit dapat memotong kain mengikuti pola ini. Perubahan pola
-                ditutup setelah persetujuan.
-              </p>
-            </Confirm>
+            {next === "cancelled" ? (
+              <Confirm
+                title="Batalkan pesanan?"
+                label="Setujui batal"
+                confirm="Batalkan pesanan"
+                onConfirm={() => advance("cancelled")}
+                disabled={busy}
+              >
+                <p>
+                  Pengembalian dana simulasi sebesar{" "}
+                  {rupiah(order.payment.amount)}. Tidak ada komisi atau upah
+                  yang dicairkan.
+                </p>
+              </Confirm>
+            ) : (
+              <Confirm
+                title="Setujui pola ini?"
+                label="Setujui pola"
+                confirm="Setujui pemotongan"
+                disabled={busy}
+                onConfirm={() => advance("approved")}
+              >
+                <p>
+                  Penjahit dapat memotong kain mengikuti pola ini. Perubahan
+                  pola ditutup setelah persetujuan.
+                </p>
+              </Confirm>
+            )}
             <Button variant="secondary" onClick={() => setRevise(true)}>
               Minta revisi
             </Button>
@@ -223,6 +260,12 @@ function Actions({ order }: { order: Order }) {
           </p>
         </Confirm>
       </div>
+    );
+  if (order.managed)
+    return (
+      <Link className="text-action" href={"/partner?view=order&id=" + order.id}>
+        Buka sebagai mitra demo
+      </Link>
     );
   return (
     <div className="partner-action">
@@ -355,6 +398,11 @@ export function Tracking({ id }: { id: string }) {
         </div>
       )}
       <p>{instructions[o.status]}</p>
+      {o.refund && (
+        <blockquote>
+          {o.events.at(-1)?.note} · Pengembalian {rupiah(o.refund.amount)}
+        </blockquote>
+      )}
       {o.status === "revision" && (
         <blockquote>{o.events.at(-1)?.note}</blockquote>
       )}
@@ -388,7 +436,7 @@ export function Tracking({ id }: { id: string }) {
         {o.note && <p>Catatan · {o.note}</p>}
         <p>
           {o.handover === "direct" ? "Antar dan ambil sendiri" : "Kurir lokal"}{" "}
-          · Lunas (simulasi)
+          · {o.refund ? "Dikembalikan" : "Lunas"} (simulasi)
         </p>
         <Breakdown price={o.quote} />
       </details>
