@@ -1,0 +1,24 @@
+# Catatan keputusan · Phase 01
+
+| Keputusan                                                    | Alasan dan konsekuensi                                                                                                                                                                                |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Satu repo npm dengan App Router, React dan TypeScript strict | Berbagi RDS dan model sesi. Tidak ada layanan backend terpisah yang perlu dioperasikan.                                                                                                               |
+| LocalStorage melalui satu adapter kecil                      | Mudah diuji, tahan refresh pada origin yang sama. Peramban dapat menolak akses atau mengubah nilai. Jangan percaya peran ini untuk otorisasi.                                                         |
+| Rute eksplisit dan satu RoleShell                            | Setiap rute siap berkembang sendiri. Tautan pada indeks hanya memverifikasi navigasi. Belum ada akun atau pergantian sesi lengkap.                                                                    |
+| Phosphor React menggantikan usulan Lucide                    | Brief desain lebih baru memilih Phosphor. Impor per ikon dan per lingkungan. Komponen native dan CSS cukup untuk fase ini.                                                                            |
+| Papan pertama memandu palet dan Manrope                      | Forest dan emas konsisten. Teal untuk teks diperdalam. Ilustrasi diambil dari papan kedua melalui bingkai CSS. Masih memerlukan ekspor terpisah.                                                      |
+| Tarif komisi tunggal                                         | Proposal, BMC dan brief mendukung 10% atas jasa selesai. Perhitungan transaksi ditunda sampai fase konektivitas.                                                                                      |
+| Playwright Core dan Chrome lokal                             | QA dapat diulang tanpa mengunduh binari browser ke proyek. Memerlukan instalasi Chrome lokal untuk smoke test.                                                                                        |
+| ESLint 9.39.5 untuk kompatibilitas                           | npm menandai seri ini sudah tidak didukung. eslint-plugin-react pada rangkaian eslint-config-next yang terpasang menyatakan kompatibilitas sampai seri 9. Evaluasi migrasi saat peer dependency siap. |
+| Node 22.18+                                                  | Memungkinkan pengujian langsung modul TypeScript dengan node:test tanpa transpiler pengujian. Verifikasi awal dilakukan pada Node 26.10.0.                                                            |
+
+## Keputusan tertunda
+
+- **Produk** perlu konfirmasi urutan POV juri, nama demo, metode pengiriman, titik validasi kain dan status sengketa.
+- **Bisnis** perlu menyelaraskan akses AI tanpa batas pada BMC dengan kuota harian dan top-up pada proposal. Harga, manfaat, pembulatan, pengembalian, jaminan revisi, lisensi templat dan aturan poin masih terbuka.
+- **Desain** menunggu Figma, versi master logo, favicon resmi, pilihan teal dan font. Belum ada keputusan navigasi final.
+- **Operasi** memerlukan penilaian biaya, privasi pengguna muda, izin data, penyedia layanan, pemisahan data dan keamanan sebelum penggunaan komersial. Tidak ada vendor atau deployment aktif.
+
+## Phase 03B
+
+Satu transaksi IndexedDB mengonsumsi ID checkout dan menyimpan harga beserta pilihan desain. Status, pembayaran, ulasan dan komisi berbagi satu model lintas peran. Saldo dan notifikasi diturunkan dari catatan tersebut. Konfirmasi memakai dialog native dengan dukungan Escape. Status pesanan diumumkan lewat judul agar umpan balik tidak menutupi tombol persetujuan di layar kecil.

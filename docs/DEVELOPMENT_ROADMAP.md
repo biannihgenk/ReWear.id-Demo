@@ -1,0 +1,17 @@
+# Roadmap
+
+Perubahan fase mengikuti arahan pemilik produk. Phase 01, 02, 03A dan 03B sudah diimplementasikan. Tahap 03A mencakup eksplorasi desain hingga konsep tersimpan dan pratinjau mitra.
+
+| Fase                         | Prasyarat                                                  | Hasil dan kriteria penerimaan                                                                                                                                                                   |
+| ---------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 01 · Engineering Foundation  | Dua brief, papan brand, proposal sementara                 | Repo lokal, RDS, dokumentasi dan shell. Pemeriksaan statis, build dan smoke lolos. Peran bertahan setelah refresh tanpa kredensial.                                                             |
+| 02 · Demo Gateway            | Fondasi dan persetujuan alur masuk                         | Tiga identitas fiktif, petunjuk juri, pergantian peran dari setiap POV dan seed sesi bersama. Reset terkonfirmasi memulihkan seed, tanpa login atau data nyata.                                 |
+| 03 · Buyer                   | Referensi Buyer dan sesi demo                              | Pilih pakaian contoh, tinjau desain simulasi, pilih mitra, setujui biaya. Permintaan valid tersimpan dengan ID.                                                                                 |
+| 04 · Fashion Maker           | Spesifikasi pesanan dan referensi mitra                    | Permintaan yang tepat muncul, kelayakan kain tercatat, perubahan status sah dan penolakan beralasan.                                                                                            |
+| 05 · Administrator           | Data transaksi dan rancangan operasional                   | Admin menemukan pesanan dengan ID yang sama dan dapat meninjau kronologi.                                                                                                                       |
+| 06 · Functional Connectivity | Ketiga perspektif dan aturan rupiah disetujui              | Satu alur lintas peran hingga selesai, satu komisi per transaksi, tidak ada komisi atas penolakan.                                                                                              |
+| 07 · Product Polishing       | Skenario terhubung                                         | Uji E2E berhasil dan gagal, audit aksesibilitas, responsivitas, performa, latihan reset dan simulasi presentasi juri.                                                                           |
+| 08 · Deployment              | Persetujuan publikasi dan pemeriksaan aset                 | URL demo HTTPS teruji dari browser bersih, preview internal tertutup, data terisolasi dan prosedur pemulihan diuji.                                                                             |
+| 09 · Komersial               | Validasi bisnis, keamanan, biaya dan persetujuan integrasi | Rilis bertahap autentikasi, database, otorisasi, sinkronisasi, verifikasi mitra, AI, pembayaran, logistik, monitoring dan desktop. Setiap integrasi melewati uji izin, kegagalan dan pemulihan. |
+
+Phase 03B mencakup pemesanan hingga ulasan dan poin. Tahap berikutnya menghubungkan tindakan mitra ke Partner POV.

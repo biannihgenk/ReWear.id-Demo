@@ -1,0 +1,35 @@
+.frame {
+  --gutter: clamp(1rem, 5vw, 3rem);
+  max-width: 70rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  padding: max(1rem, env(safe-area-inset-top))
+    max(var(--gutter), env(safe-area-inset-right))
+    max(1.5rem, env(safe-area-inset-bottom))
+    max(var(--gutter), env(safe-area-inset-left));
+}
+.content {
+  margin-block: auto;
+  padding-block: clamp(1rem, 3vh, 2rem);
+}
+.logo {
+  display: block;
+  width: clamp(7.25rem, 35vw, 10rem);
+  aspect-ratio: 980/260;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+.logo img {
+  /* Frame the horizontal lockup from the 1774 × 887 identity board. */
+  width: 181.02%;
+  max-width: none;
+  transform: translate(-3.38%, -14.66%);
+}
+@media (min-width: 48rem) {
+  .frame {
+    padding-block: 2rem 5rem;
+  }
+}

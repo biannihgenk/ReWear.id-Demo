@@ -1,0 +1,522 @@
+@import "../../features/commerce/commerce.css";
+@import "../../features/buyer/studio.css";
+.buyer {
+  --edge: clamp(1rem, 5vw, 1.5rem);
+  --dock-height: calc(4.7rem + env(safe-area-inset-bottom));
+  margin: auto;
+  max-width: 40rem;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) var(--edge) calc(var(--dock-height) + 2rem);
+  background: var(--color-canvas);
+  font-size: 1rem;
+}
+.buyer :is(button, a) {
+  touch-action: manipulation;
+  transition:
+    transform var(--duration-press) var(--ease-touch),
+    background var(--duration-shift);
+}
+.buyer :is(button, a):active {
+  transform: scale(0.98);
+}
+.buyer :disabled {
+  opacity: 0.52;
+}
+.buyer h1,
+.buyer h2 {
+  font-size: clamp(1.18rem, 5vw, 1.42rem);
+  line-height: 1.22;
+}
+.buyer h3 {
+  font-size: 1rem;
+  letter-spacing: -0.024em;
+  line-height: 1.3;
+}
+.buyer main {
+  animation: appear var(--duration-shift) var(--ease-touch);
+}
+@keyframes appear {
+  from {
+    opacity: 0.6;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.buyer
+  :is(
+    .buyer-head,
+    .back-title,
+    .tools,
+    .icon-link,
+    .balance,
+    .balance span,
+    .greeting,
+    .greeting a,
+    .section-head,
+    .section-head a,
+    .meta,
+    .action,
+    .hero a,
+    .tiles strong,
+    .resume,
+    .maker-row,
+    .search,
+    .chips button,
+    .segments,
+    .list a,
+    .add-more,
+    .credit-box h2
+  ) {
+  display: flex;
+  align-items: center;
+}
+.buyer :is(.buyer-head, .greeting, .section-head, .tiles strong) {
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.buyer-head {
+  height: 4.5rem;
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-header);
+  background: var(--color-canvas);
+}
+.buyer .icon-link,
+.buyer .balance,
+.buyer .section-head a,
+.buyer .greeting a {
+  min-height: var(--touch);
+  min-width: var(--touch);
+  justify-content: center;
+  color: var(--color-primary);
+}
+.buyer .back-title {
+  margin-left: -0.65rem;
+  gap: 0.25rem;
+}
+.buyer .tools {
+  gap: 0.32rem;
+  margin-right: -0.5rem;
+}
+.buyer .balance span {
+  font-weight: 800;
+  font-size: 0.8rem;
+  padding: 0.4rem 0.65rem;
+  gap: 0.32rem;
+  background: var(--color-honey);
+  color: var(--color-warning);
+  border-radius: 3rem;
+}
+.buyer .dock {
+  position: fixed;
+  z-index: var(--layer-header);
+  bottom: 0;
+  inset-inline: 0;
+  margin: auto;
+  max-width: 40rem;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 0.35rem 0.3rem env(safe-area-inset-bottom);
+  height: var(--dock-height);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+  box-shadow: 0 -6px 24px rgb(25 79 69 / 5%);
+}
+.dock a {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+  font-size: clamp(0.66rem, 2.85vw, 0.8rem);
+  font-weight: 700;
+  color: var(--color-muted);
+}
+.dock a span {
+  display: grid;
+  place-items: center;
+  height: 2rem;
+  width: 2.8rem;
+  border-radius: 2rem;
+}
+.dock a[aria-current] {
+  color: var(--color-primary);
+  font-weight: 800;
+}
+.dock a[aria-current] span {
+  background: var(--color-mint);
+}
+.buyer .dock a:nth-child(3) span {
+  background: var(--color-primary);
+  color: var(--color-surface);
+  height: 2.65rem;
+  width: 2.65rem;
+  margin-top: -0.65rem;
+  border-radius: var(--radius-control);
+}
+.buyer .feedback {
+  position: fixed;
+  bottom: calc(var(--dock-height) + 0.8rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--layer-overlay);
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  font-size: 0.875rem;
+  max-width: 90%;
+  width: max-content;
+  pointer-events: none;
+}
+.buyer .greeting {
+  margin: 0.15rem 0 0.7rem;
+}
+.buyer .greeting a,
+.buyer .section-head a {
+  font-size: 0.83rem;
+  font-weight: 800;
+  gap: 0.25rem;
+}
+.buyer .hero {
+  width: 100%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--color-primary);
+  color: var(--color-surface);
+  aspect-ratio: 1.82;
+  min-height: 11rem;
+  display: flex;
+  align-items: center;
+  padding: clamp(1.2rem, 5.6vw, 2rem);
+}
+.hero img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.buyer .hero h2 {
+  font-size: clamp(1.65rem, 7.3vw, 2.8rem);
+  line-height: 1.09;
+  letter-spacing: -0.055em;
+}
+.buyer .hero a,
+.buyer .action {
+  gap: 0.5rem;
+  min-height: var(--touch);
+  font-weight: 800;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  border-radius: var(--radius-control);
+  justify-content: center;
+  padding: 0.7rem 1rem;
+}
+.buyer .hero a {
+  background: var(--color-sand);
+  color: var(--color-forest);
+  margin-top: 1.25rem;
+  font-size: 0.86rem;
+  border-radius: 2rem;
+  width: fit-content;
+  padding-inline: 0.85rem;
+}
+.buyer .section-head {
+  margin: 1.4rem 0 0.65rem;
+  min-height: var(--touch);
+}
+.buyer .count {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+.buyer .rail,
+.buyer .chips {
+  display: flex;
+  gap: 0.8rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  margin-inline: calc(-1 * var(--edge));
+  padding: 0.25rem var(--edge) 0.5rem;
+  scroll-padding: var(--edge);
+}
+.rail > * {
+  flex: 0 0 45%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.buyer .photo,
+.buyer .tiles > a,
+.buyer .gallery,
+.buyer .compare figure,
+.buyer .uploads > div {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--color-sand);
+}
+.buyer .photo,
+.buyer .tiles > a {
+  aspect-ratio: 1;
+}
+.buyer .design-card {
+  position: relative;
+  min-width: 0;
+}
+.buyer .design-card a {
+  display: block;
+}
+.design-card img,
+.tiles > a img,
+.uploads img,
+.compare img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.buyer .design-card h3 {
+  margin: 0.62rem 0 0.22rem;
+}
+.buyer .meta {
+  color: var(--color-muted);
+  font-size: 0.84rem;
+  gap: 0.32rem;
+  line-height: 1.4;
+}
+.buyer .meta svg {
+  color: var(--color-warning);
+}
+.buyer .save,
+.buyer .uploads button {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border-radius: 50%;
+  box-shadow: var(--shadow-panel);
+}
+.buyer .save[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+.design-card .save,
+.gallery .save,
+.uploads button {
+  position: absolute;
+  right: 0.38rem;
+  top: 0.38rem;
+}
+.buyer .tiles,
+.buyer .design-grid,
+.buyer .compare,
+.buyer .uploads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem 0.8rem;
+}
+.buyer .tiles > a {
+  aspect-ratio: 4/5;
+  color: var(--color-surface);
+}
+.buyer .tiles strong {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2.3rem 0.85rem 1rem;
+  background: linear-gradient(transparent, rgba(11, 26, 22, 0.84));
+  font-size: 0.96rem;
+  line-height: 1.2;
+}
+.buyer .maker-row,
+.buyer .resume,
+.buyer .list a {
+  gap: 0.85rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--color-line);
+  width: 100%;
+}
+.buyer .maker-row:first-of-type {
+  padding-top: 0.35rem;
+}
+.buyer .maker-row img {
+  width: 28%;
+  max-width: 7.5rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-control);
+  object-fit: cover;
+}
+.buyer .maker-row p,
+.buyer .hint,
+.buyer .detail p,
+.buyer .empty p {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  line-height: 1.55;
+}
+.maker-row > svg,
+.resume > svg,
+.list a span {
+  margin-left: auto;
+}
+.buyer .sponsor {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--color-warning);
+}
+.buyer .maker-row :is(h3, p) {
+  margin-bottom: 0.25rem;
+}
+.buyer .hint {
+  margin-block: 0.8rem;
+}
+.buyer .resume {
+  font-size: 0.85rem;
+  margin-top: 0.65rem;
+}
+.resume strong {
+  display: block;
+  font-size: 1rem;
+}
+.buyer :is(.resume, .list) img {
+  width: 3.25rem;
+  border-radius: 0.7rem;
+}
+.buyer .search {
+  background: var(--color-surface);
+  gap: 0.75rem;
+  border: 1px solid var(--color-line);
+  padding: 0.25rem 0.9rem;
+  border-radius: var(--radius-control);
+  margin: 0.65rem 0 1rem;
+  color: var(--color-muted);
+}
+.buyer .search:focus-within {
+  border-color: var(--color-secondary);
+}
+.buyer .search input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+.buyer .search input {
+  min-width: 0;
+  flex: 1;
+  min-height: var(--touch);
+  outline: none;
+}
+.buyer .search button {
+  display: grid;
+  place-items: center;
+  min-width: var(--touch);
+  height: var(--touch);
+}
+.buyer .chips {
+  gap: 0.5rem;
+}
+.buyer .chips button,
+.buyer select {
+  flex: none;
+  min-height: var(--touch);
+  border: 1px solid var(--color-line);
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: var(--color-surface);
+  border-radius: 2rem;
+  padding: 0.5rem 0.9rem;
+  gap: 0.35rem;
+}
+.buyer select {
+  max-width: 52%;
+  padding-inline: 0.55rem;
+  border-radius: 0.75rem;
+}
+.buyer .chips [aria-pressed="true"],
+.buyer .segments [aria-pressed="true"] {
+  background: var(--color-primary);
+  color: var(--color-surface);
+  border-color: var(--color-primary);
+}
+.buyer .gallery {
+  max-width: 25.75rem;
+  margin: 0.6rem auto 0;
+}
+.buyer .gallery.paired {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  max-width: none;
+}
+.buyer .gallery img {
+  width: 100%;
+}
+.buyer .stack,
+.buyer .empty,
+.buyer .detail,
+.buyer .credit-box,
+.buyer .summary {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+}
+.buyer .empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  justify-items: center;
+}
+.buyer .detail h2 {
+  font-size: 1.65rem;
+}
+.buyer .list a {
+  font-weight: 700;
+}
+.buyer .list span {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+.buyer .credit-box,
+.buyer .summary {
+  padding: 1.4rem;
+  border-radius: var(--radius-panel);
+  background: var(--color-mint);
+  overflow-wrap: anywhere;
+}
+.buyer .credit-box {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+@media (min-width: 35rem) {
+  .buyer .design-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .buyer .rail > * {
+    flex-basis: 31%;
+  }
+}
+@media (max-width: 23rem) {
+  .buyer .back-title {
+    gap: 0;
+  }
+  .buyer .back-title h1 {
+    font-size: 1rem;
+  }
+  .buyer .tools {
+    gap: 0;
+  }
+  .buyer .balance span {
+    font-size: 0.75rem;
+  }
+  .buyer .hero a {
+    font-size: 0.78rem;
+  }
+  .buyer .hero {
+    padding: 1rem;
+  }
+}

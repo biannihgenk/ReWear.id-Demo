@@ -1,0 +1,53 @@
+@theme {
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --color-forest: #194f45;
+  --color-teal: #3f8f85;
+  --color-mint: #e6f3ee;
+  --color-sand: #f7f4ed;
+  --color-gold: #f2b843;
+  --color-primary: var(--color-forest);
+  --color-secondary: #267466;
+  --color-accent: var(--color-gold);
+  --color-canvas: #fcfaf5;
+  --color-surface: #fff;
+  --color-ink: #132f2a;
+  --color-muted: #526660;
+  --color-line: #e1e5dd;
+  --color-success: #20634b;
+  --color-warning: #80500a;
+  --color-error: #a73227;
+  --color-info: #315777;
+  --color-honey: #fff0cf;
+  --color-sky: #e7eff6;
+  --color-scrim: rgb(12 36 29 / 38%);
+  --spacing: 0.25rem;
+  --radius-control: 0.875rem;
+  --radius-panel: 1.25rem;
+  --shadow-panel: 0 4px 14px rgb(32 54 42 / 5%), 0 1px 2px rgb(32 54 42 / 4%);
+  --shadow-raised: 0 8px 26px rgb(32 54 42 / 9%);
+  --text-caption: 0.875rem;
+  --text-body: 1rem;
+  --text-title: 1.25rem;
+  --text-section: 1.625rem;
+  --text-display: clamp(2rem, 8.5vw, 3.5rem);
+  --font-weight-body: 500;
+  --font-weight-label: 700;
+  --font-weight-display: 800;
+  --leading-heading: 1.08;
+  --leading-copy: 1.55;
+  --tracking-heading: -0.045em;
+  --tracking-label: 0.1em;
+  --ease-touch: cubic-bezier(0.2, 0.65, 0.25, 1);
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+}
+:root {
+  --icon-sm: 1.125rem;
+  --icon-md: 1.5rem;
+  --icon-lg: 1.875rem;
+  --touch: 2.75rem;
+  --duration-press: 120ms;
+  --duration-shift: 180ms;
+  --layer-header: 10;
+  --layer-overlay: 20;
+}

@@ -1,0 +1,552 @@
+.buyer main :is(a, button, input, textarea, select, summary) {
+  scroll-margin-block: 5.25rem 12rem;
+}
+.buyer main :is(p, blockquote, h1, h2, small, strong) {
+  overflow-wrap: anywhere;
+}
+.buyer .icon-link[data-new="true"] {
+  position: relative;
+}
+.buyer [data-new="true"]::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--color-canvas);
+}
+.buyer .micro,
+.buyer .timeline small,
+.buyer .breakdown small,
+.buyer .order-row small {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+.buyer .quick-links,
+.buyer .filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+.buyer
+  :is(
+    .quick-links a,
+    .text-action,
+    .checkline,
+    .choices label,
+    .design-select,
+    .points-strip,
+    .message,
+    .account-intro,
+    .reward-card,
+    .testimonial strong,
+    .sheet-buttons,
+    .tags,
+    .stars,
+    .indicators,
+    .thumbs
+  ) {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.buyer :is(.text-action, .quick-links a) {
+  justify-content: center;
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  min-height: var(--touch);
+  font-weight: 800;
+}
+.buyer .quick-links a {
+  background: var(--color-mint);
+  border-radius: var(--radius-control);
+}
+.buyer .quick-links a:last-child {
+  background: var(--color-sand);
+  border: 1px solid var(--color-line);
+}
+.buyer .market-banner {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  margin-bottom: 1rem;
+  background: var(--color-ink);
+}
+.buyer .market-banner img {
+  position: absolute;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+.buyer .market-banner h2 {
+  padding: clamp(1.35rem, 7vw, 2.8rem) 1.3rem;
+  color: var(--color-surface);
+  font-size: clamp(1.65rem, 7vw, 2.4rem);
+  line-height: 1.08;
+  background: linear-gradient(
+    90deg,
+    rgb(9 37 31 / 88%),
+    rgb(9 37 31 / 42%) 55%,
+    transparent
+  );
+}
+.buyer .filters select,
+.buyer .field select,
+.buyer .design-select select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.buyer .checkline {
+  min-height: var(--touch);
+  margin: 0.45rem 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.buyer :is(.checkline, .choices) input {
+  accent-color: var(--color-primary);
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+}
+.buyer .indicators,
+.buyer .tags {
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.buyer .indicators:not(:empty) {
+  margin-bottom: 0.45rem;
+}
+.buyer :is(.tags span, .indicators small) {
+  padding: 0.3rem 0.6rem;
+  color: var(--color-primary);
+  background: var(--color-mint);
+  border-radius: 2rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.buyer .indicators small {
+  font-size: 0.72rem;
+  padding: 0.15rem 0.4rem;
+}
+.buyer .indicators .sponsor {
+  background: var(--color-honey);
+  color: var(--color-warning);
+}
+.buyer main .maker-row {
+  margin-top: 0.35rem;
+  gap: 0.7rem;
+}
+.buyer main .maker-row img {
+  aspect-ratio: 4/5;
+}
+.buyer .maker-row div > small {
+  font-weight: 700;
+}
+.buyer .atelier img:first-child {
+  width: 100%;
+  height: clamp(10rem, 48vw, 15rem);
+  object-fit: cover;
+  border-radius: var(--radius-panel);
+}
+.buyer .atelier img:last-child {
+  border: 4px solid var(--color-canvas);
+  border-radius: 50%;
+  margin: -3rem 0 0.3rem 0.75rem;
+  width: 6rem;
+  position: relative;
+}
+.buyer .profile-info,
+.buyer .spec,
+.buyer .receipt,
+.buyer .approval,
+.buyer .preferences,
+.buyer .partner-action,
+.buyer .breakdown {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.buyer .profile-info h2,
+.buyer .reward-card h2 {
+  font-size: 1.8rem;
+}
+.buyer .profile-info .meta {
+  flex-wrap: wrap;
+}
+.buyer .testimonial,
+.buyer .spec,
+.buyer .points-strip,
+.buyer blockquote {
+  padding: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--color-sand);
+  margin-block: 0.8rem;
+  font-size: 0.92rem;
+}
+.buyer .testimonial strong {
+  color: var(--color-primary);
+  margin-bottom: 0.45rem;
+}
+.buyer .design-select img,
+.buyer .message img,
+.buyer .thumbs img {
+  width: 3.6rem;
+  aspect-ratio: 1;
+  object-fit: cover;
+  flex: none;
+  border-radius: 0.75rem;
+}
+.buyer .purchase {
+  display: grid;
+  gap: 0.35rem;
+  position: sticky;
+  bottom: var(--dock-height);
+  z-index: 1;
+  background: var(--color-canvas);
+  margin: 1rem calc(-1 * var(--edge)) 0;
+  padding: 0.9rem var(--edge);
+  border-top: 1px solid var(--color-line);
+}
+.buyer .purchase > small {
+  text-align: center;
+  color: var(--color-muted);
+}
+.buyer .thumbs {
+  flex-wrap: wrap;
+}
+.buyer .thumbs img {
+  width: 2.9rem;
+}
+.buyer .choices {
+  margin-block: 1rem;
+  min-width: 0;
+}
+.buyer .choices legend,
+.buyer .field {
+  font-weight: 800;
+}
+.buyer .choices label {
+  font-size: 0.88rem;
+  background: var(--color-surface);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  padding: 0.95rem 0.8rem;
+  margin-top: 0.7rem;
+  border: 1px solid var(--color-line);
+  transition: background var(--duration-shift);
+}
+.buyer .choices label:has(:checked) {
+  border-color: var(--color-secondary);
+  background: var(--color-mint);
+  color: var(--color-primary);
+}
+.buyer .choices strong {
+  margin-left: auto;
+}
+.buyer .field {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.buyer .field :is(input, select),
+.buyer main textarea {
+  padding: 0.8rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-control);
+  min-width: 0;
+  width: 100%;
+  font-weight: 500;
+  font-size: 1rem;
+  resize: vertical;
+}
+.buyer main [role="alert"] {
+  color: var(--color-error);
+  font-size: 0.9rem;
+}
+.buyer .breakdown {
+  margin-top: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.buyer .breakdown p {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.94rem;
+}
+.buyer .breakdown p:last-of-type {
+  font-size: 1.12rem;
+  color: var(--color-primary);
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-line);
+}
+.buyer .sheet {
+  width: 100%;
+  margin-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding: 1.25rem;
+}
+.buyer .sheet[open] {
+  animation: appear var(--duration-shift) var(--ease-touch);
+}
+.buyer .sheet > p {
+  margin-block: 1rem;
+}
+.buyer .sheet-buttons button:last-child {
+  flex: 1;
+}
+.buyer .receipt {
+  text-align: center;
+  padding-block: 1rem;
+  gap: 1rem;
+}
+.buyer .receipt > svg {
+  margin: auto;
+  color: var(--color-secondary);
+}
+.buyer .receipt h2 {
+  font-size: 1.75rem;
+}
+.buyer .order-row span,
+.buyer .unread {
+  color: var(--color-secondary);
+  font-weight: 800;
+}
+.buyer .status-photo {
+  display: flex;
+  gap: 0.7rem;
+  margin-block: 0.6rem 1rem;
+}
+.buyer .status-photo img {
+  flex: 1;
+  min-width: 0;
+  height: clamp(9rem, 41vw, 15rem);
+  object-fit: cover;
+  border-radius: var(--radius-panel);
+}
+.buyer .status-photo img:only-child {
+  height: clamp(12rem, 65vw, 19rem);
+  object-fit: contain;
+  background: var(--color-sand);
+}
+.buyer .approval,
+.buyer .partner-action {
+  background: var(--color-surface);
+  margin-top: 1rem;
+  border-radius: var(--radius-panel);
+  padding: 1rem;
+  box-shadow: var(--shadow-panel);
+}
+.buyer .approval {
+  border-top: 4px solid var(--color-gold);
+  font-size: 0.95rem;
+}
+.buyer .partner-action small {
+  text-align: center;
+  color: var(--color-muted);
+  font-weight: 700;
+}
+.buyer .timeline li {
+  display: flex;
+  position: relative;
+  gap: 1rem;
+  padding-bottom: 1.4rem;
+}
+.buyer .timeline li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 1.5rem;
+  bottom: 0;
+  left: 0.78rem;
+  border-left: 2px solid var(--color-line);
+}
+.buyer .timeline svg {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: var(--color-mint);
+  padding: 0.32rem;
+  color: var(--color-primary);
+}
+.buyer .timeline li:first-child svg {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+.buyer .timeline small {
+  display: block;
+  margin: 0.2rem 0;
+}
+.buyer .timeline p,
+.buyer details p {
+  font-size: 0.92rem;
+}
+.buyer details {
+  border-bottom: 1px solid var(--color-line);
+  padding-block: 0.35rem;
+}
+.buyer details[open] {
+  padding-bottom: 1rem;
+}
+.buyer summary {
+  cursor: pointer;
+  padding: 0.65rem 0;
+  min-height: var(--touch);
+  font-weight: 800;
+}
+.buyer .points-strip {
+  background: var(--color-mint);
+  color: var(--color-primary);
+  gap: 1rem;
+}
+.buyer .stars {
+  gap: 0.3rem;
+}
+.buyer .stars button {
+  display: grid;
+  place-items: center;
+  min-height: var(--touch);
+  min-width: var(--touch);
+  color: var(--color-warning);
+}
+.buyer .stars button[aria-pressed="true"] {
+  background: var(--color-honey);
+  border-radius: 50%;
+}
+.buyer .reward-card,
+.buyer .account-intro {
+  gap: 1rem;
+  padding: 1.1rem;
+  background: var(--color-sand);
+  border-radius: var(--radius-panel);
+  margin-bottom: 1rem;
+}
+.buyer .reward-card {
+  justify-content: space-between;
+}
+.buyer .account-intro img,
+.buyer .reward-card img {
+  width: 32%;
+  max-width: 8rem;
+  border-radius: var(--radius-control);
+}
+.buyer .account-intro img {
+  width: 23%;
+}
+.buyer .empty img {
+  width: 55%;
+  max-width: 11rem;
+  border-radius: var(--radius-panel);
+}
+.buyer .message {
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  padding-block: 1rem;
+  width: 100%;
+  gap: 1rem;
+  font-size: 0.88rem;
+}
+.buyer .message strong {
+  font-size: 1rem;
+}
+@media (max-width: 23rem) {
+  .buyer main .list a {
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .buyer .quick-links a {
+    font-size: 0.8rem;
+  }
+  .buyer .choices label {
+    gap: 0.45rem;
+    padding: 0.8rem 0.6rem;
+  }
+}
+@media (max-height: 32rem) {
+  .buyer .purchase,
+  .buyer main .studio-action {
+    position: static;
+  }
+}
+
+.buyer .points-strip img {
+  width: 3.6rem;
+  border-radius: var(--radius-control);
+}
+.buyer .points-strip svg {
+  margin-left: auto;
+}
+.buyer .points-strip strong {
+  font-size: 1.08rem;
+}
+.buyer .sheet {
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+}
+.buyer .sheet .breakdown {
+  padding-block: 0.8rem;
+  border-block: 1px solid var(--color-line);
+}
+.buyer .sheet .breakdown p {
+  font-size: 0.88rem;
+}
+.buyer .sheet .breakdown p:last-of-type {
+  font-size: 1rem;
+}
+.buyer .hero + .quick-links {
+  margin-bottom: 0.6rem;
+}
+.buyer .profile-info .meta svg:not(:first-child) {
+  color: var(--color-primary);
+}
+.buyer .quick-links a:active,
+.buyer .message:active {
+  background: var(--color-mint);
+}
+.buyer .stars button:active {
+  transform: scale(0.88);
+}
+.buyer .sheet-buttons {
+  flex-wrap: wrap;
+}
+.buyer .market-banner + .search input::placeholder {
+  font-size: 0.9rem;
+}
+.buyer .field :is(textarea, input)::placeholder,
+.buyer .studio textarea::placeholder,
+.buyer .stack textarea::placeholder {
+  color: var(--color-muted);
+}
+
+.buyer .approval-actions {
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.buyer .approval-actions > button {
+  padding-inline: 0.35rem;
+  font-size: 0.9rem;
+}
+.buyer .approval details {
+  padding: 0;
+}
+.buyer .approval details[open] {
+  padding-bottom: 0.7rem;
+}
+.buyer .approval summary {
+  font-size: 0.9rem;
+  color: var(--color-primary);
+}
+.buyer .section-head:has([aria-live]) {
+  margin-top: 0.4rem;
+}
+.buyer .greeting a {
+  flex: none;
+}

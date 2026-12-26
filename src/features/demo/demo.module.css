@@ -1,0 +1,69 @@
+.demo {
+  display: grid;
+  gap: 2rem;
+  max-width: 30rem;
+  margin-inline: auto;
+  align-items: center;
+}
+.intro {
+  text-align: center;
+  display: grid;
+  gap: 0.75rem;
+  text-wrap: balance;
+}
+.art {
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--color-sand);
+}
+.art img {
+  width: 100%;
+  height: auto;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-panel);
+  border-radius: var(--radius-panel);
+  transition:
+    box-shadow var(--duration-shift),
+    border-color var(--duration-shift),
+    transform var(--duration-press) var(--ease-touch);
+}
+.row:active {
+  transform: scale(0.985);
+}
+@media (hover: hover) {
+  .row:hover {
+    border-color: var(--color-teal);
+    box-shadow: var(--shadow-raised);
+    transform: translateY(-2px);
+  }
+}
+@media (min-width: 48rem) {
+  .demo {
+    max-width: 62rem;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+  .intro {
+    gap: 1.25rem;
+  }
+  .intro h1 span {
+    display: block;
+  }
+  .row {
+    padding: 1.25rem 1.5rem;
+  }
+}
+@media (max-width: 23rem) {
+  .row {
+    gap: 0.75rem;
+    padding: 0.875rem;
+  }
+}

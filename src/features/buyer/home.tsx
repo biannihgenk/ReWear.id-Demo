@@ -1,0 +1,92 @@
+import Link from "next/link";
+import { recommend } from "@/domain/buyer";
+import { designById, looks, makers } from "@/data/catalog";
+import { MakerRow } from "../commerce/market";
+import { OrderRow } from "../commerce/common";
+import { useBuyer } from "./state";
+import { Art, Heading, DesignCard, route } from "./shared";
+import {
+  CaretRight,
+  Sparkle,
+  Package,
+  Storefront,
+  MapPin,
+  ArrowRight,
+} from "./icons";
+
+export function Home() {
+  const { state } = useBuyer();
+  const active = state.commerce.orders.find((o) => o.status !== "completed");
+  const latest = state.history[0];
+  return (
+    <>
+      <div className="greeting">
+        <h1>Halo, {state.commerce.name}!</h1>
+        <Link href={route("makers")}>
+          <MapPin weight="fill" aria-hidden />
+          Malang
+        </Link>
+      </div>
+      <section className="hero">
+        <Art id="hero" wide />
+        <div>
+          <h2>
+            Baju lama,
+            <br />
+            cerita baru.
+          </h2>
+          <Link href={route("studio")}>
+            <Sparkle weight="fill" size={18} aria-hidden />
+            Mulai Studio AI
+          </Link>
+        </div>
+      </section>
+      <div className="quick-links">
+        <Link href={route("makers")}>
+          <Storefront size={20} />
+          Cari penjahit
+        </Link>
+        <Link href={route("orders")}>
+          <Package size={20} />
+          Pesanan
+        </Link>
+      </div>
+      {active && <OrderRow order={active} />}
+      {latest && (
+        <Link className="resume" href={route("result", latest.id)}>
+          <Art id={latest.design} />
+          <span>
+            Desain terakhirmu<strong>{designById(latest.design)?.title}</strong>
+          </span>
+          <CaretRight aria-hidden />
+        </Link>
+      )}
+      <section>
+        <Heading to={route("discover")}>Pilihan untukmu</Heading>
+        <div className="rail">
+          {recommend(state.history).map((item) => (
+            <DesignCard key={item.id} item={item} />
+          ))}
+        </div>
+      </section>
+      <section>
+        <Heading to={route("discover") + "&mode=looks"}>Inspirasi gaya</Heading>
+        <div className="tiles">
+          {looks.slice(0, 2).map((id) => (
+            <Link key={id} href={route("detail", id)}>
+              <Art id={"look-" + id} />
+              <strong>
+                {id === "ikat" ? "Sentuhan tenun" : "Denim sehari-hari"}
+                <ArrowRight aria-hidden />
+              </strong>
+            </Link>
+          ))}
+        </div>
+      </section>
+      <section>
+        <Heading to={route("makers")}>Penjahit pilihan</Heading>
+        <MakerRow maker={makers[0]!} />
+      </section>
+    </>
+  );
+}

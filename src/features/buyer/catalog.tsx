@@ -1,0 +1,302 @@
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useRef, useState, useEffect } from "react";
+import { Button } from "@/components/ui/controls";
+import { catalog, designById, looks, rupiah } from "@/data/catalog";
+import { hasAccess, selectTemplate } from "@/domain/buyer";
+import {
+  Art,
+  DesignCard,
+  Empty,
+  Heading,
+  route,
+  Save,
+  useMakerParam,
+} from "./shared";
+import { useBuyer } from "./state";
+import { CrownSimple, MagnifyingGlass, Sparkle, X } from "./icons";
+
+const categories = ["Semua", ...new Set(catalog.map((item) => item.category))];
+const modes = ["Semua desain", "Gratis", "Premium", "Inspirasi gaya"];
+export function Catalog() {
+  const params = useSearchParams();
+  const makerParam = useMakerParam();
+  const [query, setQuery] = useState(params.get("q") ?? "");
+  const [category, setCategory] = useState(params.get("category") ?? "Semua");
+  const [mode, setMode] = useState(
+    params.get("mode") === "looks"
+      ? "Inspirasi gaya"
+      : (params.get("mode") ?? "Semua desain"),
+  );
+  useEffect(() => {
+    const filters = new URLSearchParams({ view: "discover" });
+    if (mode !== "Semua desain") filters.set("mode", mode);
+    if (category !== "Semua") filters.set("category", category);
+    if (query) filters.set("q", query);
+    const next = "?" + filters.toString() + makerParam;
+    if (window.location.search !== next)
+      window.history.replaceState(null, "", next);
+  }, [category, mode, query, makerParam]);
+  const editorial = mode === "Inspirasi gaya";
+  const items = catalog.filter((item) => {
+    if (
+      (mode === "Gratis" && item.price) ||
+      (mode === "Premium" && !item.price) ||
+      (editorial && !looks.includes(item.id))
+    )
+      return false;
+    if (category !== "Semua" && category !== item.category) return false;
+    const terms = [
+      item.title,
+      item.style,
+      item.material,
+      item.category,
+      item.detail,
+    ]
+      .join(" ")
+      .toLowerCase();
+    return query
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .every((word) => terms.includes(word));
+  });
+  function reset() {
+    setQuery("");
+    setCategory("Semua");
+    setMode("Semua desain");
+  }
+  return (
+    <>
+      <div className="search">
+        <MagnifyingGlass size={22} aria-hidden />
+        <input
+          type="search"
+          aria-label="Cari desain"
+          placeholder="Cari jaket, batik, streetwear…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {query && (
+          <button aria-label="Hapus pencarian" onClick={() => setQuery("")}>
+            <X />
+          </button>
+        )}
+      </div>
+      <div className="chips" aria-label="Jenis desain" role="group">
+        {modes.map((value) => (
+          <button
+            key={value}
+            aria-pressed={value === mode}
+            onClick={() => {
+              setMode(value);
+              setCategory("Semua");
+            }}
+          >
+            {value === "Premium" && <CrownSimple weight="fill" aria-hidden />}
+            {value}
+          </button>
+        ))}
+      </div>
+      <div className="section-head">
+        <h2>
+          {editorial ? "Inspirasi gaya" : "Template"}{" "}
+          <span className="count">({items.length})</span>
+        </h2>
+        <select
+          aria-label="Kategori"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          {categories.map((name) => (
+            <option key={name} value={name}>
+              {name === "Semua" ? "Semua kategori" : name}
+            </option>
+          ))}
+        </select>
+      </div>
+      {items.length ? (
+        <div className="design-grid">
+          {items.map((item) => (
+            <DesignCard key={item.id} item={item} look={editorial} />
+          ))}
+        </div>
+      ) : (
+        <div className="empty">
+          <p>Belum ada desain yang cocok.</p>
+          <Button onClick={reset}>Hapus filter</Button>
+        </div>
+      )}
+    </>
+  );
+}
+export function Detail({ id }: { id: string }) {
+  const makerParam = useMakerParam();
+  const item = designById(id);
+  const { state, update, notify } = useBuyer();
+  const router = useRouter();
+  const dialog = useRef<HTMLDialogElement>(null);
+  if (!item)
+    return (
+      <Empty href={route("discover")} label="Cari desain">
+        Desain tidak ditemukan.
+      </Empty>
+    );
+  const access = hasAccess(state, item);
+  const look = looks.includes(item.id);
+  async function useTemplate() {
+    if (!item) return;
+    const next = await update((s) => selectTemplate(s, item));
+    if (next.draft.template === item.id)
+      router.push(route("studio") + makerParam);
+  }
+  return (
+    <>
+      <div className={look ? "gallery paired" : "gallery"}>
+        <Art id={item.id} alt={item.title} />
+        {look && (
+          <Art id={"look-" + item.id} alt={"Inspirasi gaya " + item.title} />
+        )}
+        <Save id={item.id} title={item.title} />
+      </div>
+      <div className="detail">
+        <p className="meta">
+          {item.style} · {item.material} ·{" "}
+          {item.price
+            ? access
+              ? "Premium terbuka"
+              : "Premium " + rupiah(item.price)
+            : "Gratis"}
+        </p>
+        <h2>{item.title}</h2>
+        <p>{item.detail}</p>
+        {access ? (
+          <Button onClick={useTemplate}>
+            <Sparkle size={20} aria-hidden />
+            Pakai di Studio AI
+          </Button>
+        ) : (
+          <Button onClick={() => dialog.current?.showModal()}>
+            <CrownSimple size={20} aria-hidden />
+            Buka template · {rupiah(item.price)}
+          </Button>
+        )}
+      </div>
+      <dialog ref={dialog} aria-labelledby="unlock-title">
+        <h2 id="unlock-title">Buka {item.title}?</h2>
+        <p className="my-4">
+          Harga contoh {rupiah(item.price)}. Ini simulasi tanpa pembayaran.
+          Template akan tersimpan di koleksimu.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => dialog.current?.close()}>
+            Batal
+          </Button>
+          <Button
+            onClick={async () => {
+              dialog.current?.close();
+              await update((s) => ({
+                ...s,
+                owned: [...new Set([...s.owned, item.id])],
+                saved: [...new Set([...s.saved, item.id])],
+              }));
+              notify("Template premium terbuka");
+            }}
+          >
+            Konfirmasi simulasi
+          </Button>
+        </div>
+      </dialog>
+      <Heading to={route("discover")}>Coba juga</Heading>
+      <div className="tiles">
+        {catalog
+          .filter((c) => c.id !== item.id)
+          .sort(
+            (a, b) =>
+              Number(b.category === item.category) -
+              Number(a.category === item.category),
+          )
+          .slice(0, 2)
+          .map((c) => (
+            <DesignCard key={c.id} item={c} />
+          ))}
+      </div>
+    </>
+  );
+}
+export function Library({ history }: { history: boolean }) {
+  const { state } = useBuyer();
+  const [mode, setMode] = useState("Semua");
+  const items = state.saved
+    .map((key) => designById(key))
+    .filter(
+      (item) =>
+        !!item && (mode === "Semua" || (mode === "Premium" && !!item.price)),
+    );
+  const concepts = state.history.filter(
+    (c) => history || (mode !== "Premium" && state.saved.includes(c.id)),
+  );
+  return (
+    <>
+      {!history && (
+        <div className="chips">
+          {["Semua", "Hasil Studio", "Premium"].map((name) => (
+            <button
+              key={name}
+              aria-pressed={mode === name}
+              onClick={() => setMode(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      <Heading
+        to={route(history ? "saved" : "history")}
+        label={history ? "Koleksi" : "Riwayat"}
+      >
+        {history ? "Hasil Studio AI" : "Desain tersimpan"}
+      </Heading>
+      <div className="design-grid">
+        {concepts.map((c) => {
+          const design = designById(c.design)!;
+          return (
+            <article className="design-card" key={c.id}>
+              <Link href={route("result", c.id)}>
+                <div className="photo">
+                  <Art id={design.id} />
+                </div>
+                <h3>{design.title}</h3>
+                <div className="meta">
+                  Studio ·{" "}
+                  {new Date(c.created).toLocaleDateString("id-ID", {
+                    day: "numeric",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </div>
+              </Link>
+              <Save id={c.id} title={design.title} />
+            </article>
+          );
+        })}
+        {!history &&
+          items.map((item) => item && <DesignCard key={item.id} item={item} />)}
+      </div>
+      {!concepts.length &&
+        (history || !items.length) &&
+        (history || mode === "Hasil Studio" ? (
+          <Empty href={route("studio")} label="Buka Studio AI">
+            {history
+              ? "Riwayat desainmu masih kosong."
+              : "Simpan hasil Studio favoritmu di sini."}
+          </Empty>
+        ) : (
+          <Empty href={route("discover")} label="Cari inspirasi">
+            Ketuk ikon penanda di foto untuk menyimpan desain.
+          </Empty>
+        ))}
+    </>
+  );
+}

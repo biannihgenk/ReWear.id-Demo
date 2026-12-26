@@ -1,0 +1,400 @@
+import Link from "next/link";
+import { useState } from "react";
+import { Button } from "@/components/ui/controls";
+import { designById, makerById, rupiah } from "@/data/catalog";
+import {
+  actorFor,
+  labels,
+  nextStatuses,
+  reviewOrder,
+  transition,
+  type Order,
+  type Status,
+} from "@/domain/commerce";
+import { Art, Empty, Heading, route, Save } from "../buyer/shared";
+import { Check, Star, CaretRight } from "../buyer/icons";
+import {
+  Breakdown,
+  Confirm,
+  dateLabel,
+  GarmentPair,
+  orderNumber,
+  OrderRow,
+  Specifications,
+  useCommerce,
+} from "./common";
+
+export function Orders() {
+  const { c, state } = useCommerce();
+  const [filter, setFilter] = useState("Semua");
+  const list = c.orders.filter(
+    (o) =>
+      filter === "Semua" ||
+      (o.status === "completed") === (filter === "Selesai"),
+  );
+  return (
+    <>
+      <div className="chips">
+        {["Semua", "Berjalan", "Selesai"].map((label) => (
+          <button
+            key={label}
+            aria-pressed={filter === label}
+            onClick={() => setFilter(label)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {filter === "Semua" &&
+        c.drafts.map((d) => {
+          const design = state.history.find((item) => item.id === d.conceptId);
+          return (
+            design && (
+              <Link
+                key={d.id}
+                className="resume"
+                href={route("checkout", d.id)}
+              >
+                <Art id={design.design} />
+                <span>
+                  <strong>Lanjutkan pembayaran</strong>
+                  {makerById(d.makerId)?.name} ·{" "}
+                  {designById(design.design)?.title}
+                </span>
+              </Link>
+            )
+          );
+        })}
+      {list.map((o) => (
+        <OrderRow order={o} key={o.id} />
+      ))}
+      {!list.length && (filter !== "Semua" || !c.drafts.length) && (
+        <div className="empty">
+          <Art id="empty-bag" />
+          <p>
+            Belum ada pesanan {filter === "Semua" ? "" : filter.toLowerCase()}.
+          </p>
+          <Link className="action" href={route("makers")}>
+            Jelajahi penjahit
+          </Link>
+        </div>
+      )}
+    </>
+  );
+}
+const steps: Partial<Record<Status, string>> = {
+  accepted: "Validasi kelayakan desain",
+  inspection: "Periksa kain dan kirim pola",
+  cutting: "Mulai pemotongan",
+  sewing: "Mulai menjahit",
+  ready: "Selesaikan jahitan",
+  shipping: "Kirim dengan kurir",
+  delivered: "Serahkan pakaian",
+};
+const instructions: Record<Status, string> = {
+  paid: "Penjahit meninjau spesifikasi, ukuran, dan desain pilihanmu.",
+  accepted:
+    "Desain dapat dikerjakan. Serahkan pakaian untuk pemeriksaan kondisi kain.",
+  inspection: "Kain hanya dipotong setelah kamu menyetujui pola.",
+  revision:
+    "Penjahit akan meninjau catatan revisi dan mengirimkan pola untuk persetujuan baru.",
+  approved: "Penjahit dapat mulai memotong sesuai pola yang kamu setujui.",
+  cutting: "Bahan sedang dipotong sesuai pola yang disetujui.",
+  sewing: "Penjahit sedang menyatukan potongan dan merapikan jahitan.",
+  ready: "Jahitan selesai dan pakaian sudah dikemas.",
+  shipping: "Pakaian sedang diantar kurir lokal.",
+  delivered: "Periksa hasil jahitan dan pastikan pakaian sudah kamu terima.",
+  completed: "Terima kasih sudah memberi pakaianmu kesempatan kedua.",
+};
+function Actions({ order }: { order: Order }) {
+  const { changeOrder, notify } = useCommerce();
+  const [revise, setRevise] = useState(false);
+  const [note, setNote] = useState("");
+  const [invalid, setInvalid] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const next = nextStatuses(order)[0];
+  if (!next) return null;
+  async function advance(target: Status) {
+    if (target === "revision" && !note.trim()) {
+      setInvalid(true);
+      return;
+    }
+    setBusy(true);
+    const data = await changeOrder(order.id, (o) =>
+      transition(
+        o,
+        order.events.length,
+        target,
+        actorFor(target),
+        Date.now(),
+        target === "revision" ? note : "",
+      ),
+    );
+    const current = data.orders.find((o) => o.id === order.id);
+    setBusy(false);
+    if (current?.status !== target)
+      notify("Status sudah berubah. Cek kembali pesanan.");
+    window.scrollTo(0, 0);
+  }
+  if (next === "approved")
+    return (
+      <section className="approval">
+        <h3>
+          {designById(order.concept.design)?.title} · Pola{" "}
+          {order.events.filter((e) => e.status === "inspection").length}
+        </h3>
+        <p>{order.events.at(-1)?.note}</p>
+        <p className="micro">
+          Bahan {order.concept.material} · Harga tetap{" "}
+          {rupiah(order.quote.total)}
+        </p>
+        {(order.concept.changes.length > 0 ||
+          order.concept.note ||
+          order.note) && (
+          <details>
+            <summary>Detail jahitan & catatanmu</summary>
+            <p>
+              {[...order.concept.changes, order.concept.note, order.note]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </details>
+        )}
+        {revise ? (
+          <>
+            <label className="field">
+              Apa yang perlu diubah?
+              <textarea
+                aria-invalid={invalid}
+                required
+                rows={3}
+                value={note}
+                maxLength={400}
+                onChange={(e) => {
+                  setNote(e.target.value);
+                  setInvalid(false);
+                }}
+              />
+            </label>
+            {invalid && (
+              <p role="alert">Tuliskan perubahan yang kamu inginkan.</p>
+            )}
+            <Button disabled={busy} onClick={() => advance("revision")}>
+              Kirim revisi
+            </Button>
+            <Button variant="secondary" onClick={() => setRevise(false)}>
+              Batal
+            </Button>
+          </>
+        ) : (
+          <div className="approval-actions">
+            <Confirm
+              title="Setujui pola ini?"
+              label="Setujui pola"
+              confirm="Setujui pemotongan"
+              disabled={busy}
+              onConfirm={() => advance("approved")}
+            >
+              <p>
+                Penjahit dapat memotong kain mengikuti pola ini. Perubahan pola
+                ditutup setelah persetujuan.
+              </p>
+            </Confirm>
+            <Button variant="secondary" onClick={() => setRevise(true)}>
+              Minta revisi
+            </Button>
+          </div>
+        )}
+      </section>
+    );
+  if (next === "completed")
+    return (
+      <div className="stack">
+        <Confirm
+          title="Sudah menerima pakaian?"
+          label="Konfirmasi penerimaan"
+          confirm="Selesaikan pesanan"
+          disabled={busy}
+          onConfirm={() => advance(next)}
+        >
+          <p>
+            Pastikan hasil jahitan sudah sesuai. Konfirmasi ini menyelesaikan
+            pesanan dan mencatat poin demo.
+          </p>
+        </Confirm>
+      </div>
+    );
+  return (
+    <div className="partner-action">
+      <small>Simulasi tindakan mitra</small>
+      <Button disabled={busy} onClick={() => advance(next)}>
+        {steps[next]}
+      </Button>
+    </div>
+  );
+}
+function Completion({ order }: { order: Order }) {
+  const { changeOrder, notify } = useCommerce();
+  const [stars, setStars] = useState(0);
+  const [comment, setComment] = useState("");
+  const [error, setError] = useState(false);
+  async function submit() {
+    if (!stars) {
+      setError(true);
+      return;
+    }
+    await changeOrder(order.id, (o) =>
+      reviewOrder(o, { stars, comment, at: Date.now() }),
+    );
+    notify("Ulasan tersimpan");
+  }
+  return (
+    <>
+      <Link className="points-strip" href={route("rewards")}>
+        <Art id="rewards" />
+        <span>
+          <strong>+{order.settlement?.points} Eco-Points</strong>
+          <br />
+          Satu proyek upcycling selesai
+        </span>
+        <CaretRight aria-hidden />
+      </Link>
+      {order.review ? (
+        <div className="testimonial">
+          <strong>Ulasanmu · {order.review.stars}/5</strong>
+          <p>{order.review.comment}</p>
+        </div>
+      ) : (
+        <section className="stack">
+          <h3>Bagaimana hasil jahitannya?</h3>
+          <div className="stars" role="group" aria-label="Nilai penjahit">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                aria-pressed={n === stars}
+                aria-label={n + " bintang"}
+                onClick={() => {
+                  setStars(n);
+                  setError(false);
+                }}
+              >
+                <Star size={32} weight={n <= stars ? "fill" : "regular"} />
+              </button>
+            ))}
+          </div>
+          {error && <p role="alert">Pilih jumlah bintang terlebih dahulu.</p>}
+          <textarea
+            maxLength={400}
+            rows={3}
+            aria-label="Ulasan penjahit"
+            placeholder="Ceritakan pengalamanmu (opsional)"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+          />
+          <Button onClick={submit}>Simpan ulasan</Button>
+        </section>
+      )}
+      <div className="stack">
+        <Link className="action" href={route("studio")}>
+          Berkreasi lagi
+        </Link>
+        <Link className="text-action" href={route("orders")}>
+          Lihat pesanan lain
+        </Link>
+      </div>
+    </>
+  );
+}
+export function Tracking({ id }: { id: string }) {
+  const { c } = useCommerce();
+  const o = c.orders.find((item) => item.id === id);
+  if (!o)
+    return (
+      <Empty href={route("orders")} label="Riwayat pesanan">
+        Pesanan tidak ditemukan.
+      </Empty>
+    );
+  const done = o.status === "completed";
+  const image = (
+    {
+      inspection: "check",
+      approved: "check",
+      cutting: "check",
+      sewing:
+        (
+          { Katun: "cotton", Tenun: "tenun", Denim: "denim" } as Record<
+            string,
+            string
+          >
+        )[o.concept.material] ?? "stitch",
+      shipping: "parcel",
+      ready: "parcel",
+      delivered: "parcel",
+    } as Partial<Record<Status, string>>
+  )[o.status];
+  return (
+    <>
+      <div className="section-head">
+        <div>
+          <small className="micro">
+            {orderNumber(o)} · {makerById(o.makerId)?.name}
+          </small>
+          <h2 aria-live="polite">{labels[o.status]}</h2>
+        </div>
+        <Save id={o.concept.id} title={designById(o.concept.design)!.title} />
+      </div>
+      {done || o.status === "inspection" ? (
+        <GarmentPair concept={o.concept} final={done} />
+      ) : (
+        <div className="status-photo">
+          <Art
+            id={o.concept.design}
+            alt={designById(o.concept.design)?.title}
+          />
+          {image && <Art id={image} />}
+        </div>
+      )}
+      <p>{instructions[o.status]}</p>
+      {o.status === "revision" && (
+        <blockquote>{o.events.at(-1)?.note}</blockquote>
+      )}
+      {done ? (
+        <Completion order={o} />
+      ) : (
+        <Actions key={o.events.length} order={o} />
+      )}
+      <Heading>Perjalanan pesanan</Heading>
+      <ol className="timeline">
+        {o.events
+          .slice()
+          .reverse()
+          .map((event, i) => (
+            <li key={i}>
+              <Check weight="bold" aria-hidden />
+              <div>
+                <strong>{labels[event.status]}</strong>
+                <small>
+                  {dateLabel(event.at)} ·{" "}
+                  {event.actor === "buyer" ? "Kamu" : "Mitra (simulasi)"}
+                </small>
+                {event.note && <p>{event.note}</p>}
+              </div>
+            </li>
+          ))}
+      </ol>
+      <details>
+        <summary>Spesifikasi dan pembayaran</summary>
+        <Specifications concept={o.concept} measurements={o.measurements} />
+        {o.note && <p>Catatan · {o.note}</p>}
+        <p>
+          {o.handover === "direct" ? "Antar dan ambil sendiri" : "Kurir lokal"}{" "}
+          · Lunas (simulasi)
+        </p>
+        <Breakdown price={o.quote} />
+      </details>
+      <Link className="text-action" href={route("help", o.id)}>
+        Bantuan pesanan ini
+      </Link>
+    </>
+  );
+}

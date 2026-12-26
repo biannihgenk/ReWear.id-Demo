@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@layer base {
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font: var(--font-weight-body) var(--text-body)/var(--leading-copy)
+      var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: var(--font-weight-display);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-heading);
+  }
+  h1 {
+    font-size: var(--text-display);
+  }
+  h2 {
+    font-size: var(--text-section);
+  }
+  h3 {
+    font-size: var(--text-title);
+  }
+  svg {
+    flex-shrink: 0;
+  }
+  button:enabled {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 4px;
+  }
+  dialog {
+    margin: auto;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border-radius: var(--radius-panel);
+    max-width: min(25rem, 100% - 2rem);
+    padding: calc(6 * var(--spacing));
+    box-shadow: var(--shadow-raised);
+  }
+  dialog::backdrop {
+    background: var(--color-scrim);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

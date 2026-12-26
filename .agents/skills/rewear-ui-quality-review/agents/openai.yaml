@@ -1,0 +1,4 @@
+interface:
+  display_name: "ReWear UI Quality Review"
+  short_description: "Uji tampilan mobile dan sesi demo ReWear.id"
+  default_prompt: "Gunakan $rewear-ui-quality-review untuk menguji perubahan tampilan dan sesi demo lokal."
