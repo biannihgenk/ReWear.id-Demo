@@ -1,17 +1,13 @@
+import { Tickets } from "../business/tickets";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/controls";
 import { businessRules as rules } from "@/config/business";
-import { designById, rupiah } from "@/data/catalog";
-import {
-  balance,
-  notifications,
-  labels,
-  validMeasurements,
-} from "@/domain/commerce";
+import { rupiah } from "@/data/catalog";
+import { balance, buyerOrders, validMeasurements } from "@/domain/commerce";
 import { Art, Heading, route } from "../buyer/shared";
-import { CheckCircle } from "../buyer/icons";
+
 import { orderNumber, dateLabel, useCommerce } from "./common";
 
 export function Settings() {
@@ -89,8 +85,8 @@ export function Settings() {
 }
 export function Rewards() {
   const { c } = useCommerce();
-  const completed = c.orders.filter((o) => o.settlement);
-  const entries = c.orders
+  const completed = buyerOrders(c).filter((o) => o.settlement);
+  const entries = buyerOrders(c)
     .flatMap((o) => [
       ...(o.settlement
         ? [{ at: o.settlement.at, points: o.settlement.points, order: o }]
@@ -144,58 +140,6 @@ export function Rewards() {
     </>
   );
 }
-export function Inbox() {
-  const { c, commit } = useCommerce();
-  const entries = notifications(c);
-  const router = useRouter();
-  async function mark(keys: string[]) {
-    await commit((data) => ({
-      ...data,
-      read: [...new Set([...data.read, ...keys])],
-    }));
-  }
-  return (
-    <>
-      <Heading>Kabar pesanan</Heading>
-      {!entries.length ? (
-        <div className="empty">
-          <Art id="thread" />
-          <p>Perubahan status pesanan akan muncul di sini.</p>
-        </div>
-      ) : (
-        <>
-          <Button
-            variant="quiet"
-            disabled={entries.every((e) => c.read.includes(e.key))}
-            onClick={() => mark(entries.map((e) => e.key))}
-          >
-            Tandai semua dibaca
-          </Button>
-          {entries.map((e) => (
-            <button
-              className="message"
-              key={e.key}
-              onClick={async () => {
-                await mark([e.key]);
-                router.push(route("order", e.orderId));
-              }}
-            >
-              <Art id={e.design} />
-              <span>
-                {!c.read.includes(e.key) && (
-                  <small className="unread">Baru · </small>
-                )}
-                <strong>{labels[e.status]}</strong>
-                <br />
-                {designById(e.design)?.title} · {dateLabel(e.at)}
-              </span>
-            </button>
-          ))}
-        </>
-      )}
-    </>
-  );
-}
 const faq = [
   [
     "Bagaimana Studio AI bekerja?",
@@ -215,75 +159,14 @@ const faq = [
   ],
 ];
 export function Help({ id }: { id: string }) {
-  const { c, commit } = useCommerce();
-  const [orderId, setOrderId] = useState(id);
-  const [message, setMessage] = useState("");
-  const [receipt, setReceipt] = useState("");
-  async function send() {
-    if (!message.trim()) return;
-    const ticket = {
-      id: crypto.randomUUID(),
-      orderId,
-      message: message.trim(),
-      at: Date.now(),
-    };
-    await commit((data) => ({ ...data, tickets: [ticket, ...data.tickets] }));
-    setReceipt(ticket.id.slice(0, 8));
-    setMessage("");
-  }
   return (
     <>
+      <Tickets id={id} />
       <Heading>Pertanyaan umum</Heading>
       {faq.map(([q, a]) => (
         <details key={q}>
           <summary>{q}</summary>
           <p>{a}</p>
-        </details>
-      ))}
-      <Heading>Bantuan & pengaduan</Heading>
-      <p className="micro">
-        Tiket demo hanya tersimpan di browser ini. Hindari data pribadi.
-      </p>
-      <label className="field">
-        Pesanan
-        <select value={orderId} onChange={(e) => setOrderId(e.target.value)}>
-          <option value="">Pertanyaan umum</option>
-          {c.orders.map((o) => (
-            <option key={o.id} value={o.id}>
-              {orderNumber(o)} · {designById(o.concept.design)?.title}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="field">
-        Jelaskan kendalamu
-        <textarea
-          value={message}
-          maxLength={600}
-          rows={4}
-          onChange={(e) => setMessage(e.target.value)}
-        />
-      </label>
-      <div className="stack">
-        <Button onClick={send} disabled={!message.trim()}>
-          Simpan tiket demo
-        </Button>
-      </div>
-      {receipt && (
-        <p className="points-strip" role="status">
-          <CheckCircle />
-          Tiket #{receipt} tersimpan
-        </p>
-      )}
-      {c.tickets.map((t) => (
-        <details key={t.id}>
-          <summary>
-            #{t.id.slice(0, 8)} · {dateLabel(t.at)}
-          </summary>
-          <p>
-            {t.orderId ? "RW-" + t.orderId.slice(0, 8).toUpperCase() : "Umum"} ·{" "}
-            {t.message}
-          </p>
         </details>
       ))}
     </>

@@ -1,6 +1,7 @@
 import { businessRules as rules } from "../config/business.ts";
 import { designById, makerById, type Maker } from "../data/catalog.ts";
-import type { Concept } from "./buyer.ts";
+import type { Business, TicketUpdate } from "./business.ts";
+import type { Photo, Concept } from "./buyer.ts";
 
 export type Measurements = { chest: number; waist: number; sleeve: number };
 export type Handover = "direct" | "courier";
@@ -45,7 +46,13 @@ export type OrderEvent = {
   actor: Actor;
   note: string;
 };
-export type Review = { stars: number; comment: string; at: number };
+export type Review = {
+  reply?: string;
+  repliedAt?: number;
+  stars: number;
+  comment: string;
+  at: number;
+};
 export type Order = Checkout & {
   buyerId: string;
   buyerName?: string;
@@ -66,13 +73,16 @@ export type Order = Checkout & {
   review?: Review;
 };
 export type Ticket = {
+  kind?: "warranty" | "help";
+  evidence?: Photo;
+  updates?: TicketUpdate[];
   id: string;
   orderId: string;
   message: string;
   at: number;
 };
 export type Commerce = {
-  portal?: { makerId: string; active: boolean };
+  business?: Business;
   version: 1;
   name: string;
   measurements: Measurements | null;
@@ -105,8 +115,21 @@ export function validMeasurements(m: Measurements) {
     m.sleeve <= 100
   );
 }
+export const primaryBuyer = "demo-buyer";
+export const primaryMaker = "perca";
+export const orderCode = (id: string) =>
+  "RW-" +
+  (/^demo0\d{3}$/.test(id) ? id.slice(-3) : id.slice(0, 8).toUpperCase());
+export const makerName = (c: Commerce, id: string) =>
+  id === primaryMaker && c.business
+    ? c.business.profile.name
+    : makerById(id)?.name;
+export const buyerOrders = (c: Commerce) =>
+  c.orders.filter((o) => o.buyerId === primaryBuyer);
+export const available = (c: Commerce, id: string) =>
+  id !== primaryMaker || c.business?.profile.available !== false;
 export function balance(c: Commerce) {
-  return c.orders.reduce(
+  return buyerOrders(c).reduce(
     (total, o) =>
       total +
       (o.settlement?.points ?? 0) -
@@ -138,6 +161,7 @@ export function beginCheckout(
 ) {
   if (
     !makerById(makerId) ||
+    !available(c, makerId) ||
     c.drafts.some(
       (d) =>
         d.id === id || (d.conceptId === conceptId && d.makerId === makerId),
@@ -176,7 +200,7 @@ export function pay(
     return c;
   const concept = history.find((item) => item.id === draft.conceptId);
   const maker = makerById(draft.makerId);
-  if (!concept || !maker) return c;
+  if (!concept || !maker || !available(c, draft.makerId)) return c;
   const price = quote(maker, concept, draft);
   if (
     price.pointsUsed > balance(c) ||
@@ -186,7 +210,7 @@ export function pay(
     return c;
   const order: Order = {
     ...draft,
-    buyerId: "demo-buyer",
+    buyerId: primaryBuyer,
     buyerName: c.name,
     concept,
     measurements: c.measurements,
@@ -340,7 +364,7 @@ export function reviewOrder(o: Order, review: Review): Order {
   return { ...o, review: { ...review, comment: review.comment.trim() } };
 }
 export function notifications(c: Commerce) {
-  return c.orders
+  return buyerOrders(c)
     .flatMap((o) =>
       o.events.map((event, index) => ({
         ...event,
@@ -393,7 +417,16 @@ function validOrder(o: Order) {
         Number.isFinite(e.at),
     ) &&
     (o.status === "completed"
-      ? Number.isSafeInteger(o.settlement?.points)
+      ? !!o.settlement &&
+        Number.isSafeInteger(o.settlement.points) &&
+        o.settlement.makerNet === earnings(o.quote).makerNet &&
+        o.settlement.commission === earnings(o.quote).commission &&
+        Number.isFinite(o.settlement.at) &&
+        (!o.review ||
+          (Number.isInteger(o.review.stars) &&
+            o.review.stars >= 1 &&
+            o.review.stars <= 5 &&
+            typeof o.review.comment === "string"))
       : !o.settlement && !o.review)
   );
 }
@@ -401,9 +434,6 @@ export function validCommerce(value: unknown): value is Commerce {
   const c = value as Commerce | undefined;
   return (
     c?.version === 1 &&
-    (!c.portal ||
-      (!!makerById(c.portal.makerId) &&
-        typeof c.portal.active === "boolean")) &&
     typeof c.name === "string" &&
     typeof c.plus === "boolean" &&
     (c.measurements === null ||
@@ -428,10 +458,13 @@ export function validCommerce(value: unknown): value is Commerce {
 }
 export function rating(maker: Maker, c: Commerce) {
   const reviews = c.orders.filter((o) => o.makerId === maker.id && o.review);
-  const count = maker.count + reviews.length;
-  const stars =
-    (Number(maker.rating.replace(",", ".")) * maker.count +
-      reviews.reduce((sum, o) => sum + o.review!.stars, 0)) /
-    count;
-  return { stars, count, value: stars.toFixed(1).replace(".", ",") };
+  const count = reviews.length;
+  const stars = count
+    ? reviews.reduce((sum, o) => sum + o.review!.stars, 0) / count
+    : 0;
+  return {
+    stars,
+    count,
+    value: count ? stars.toFixed(2).replace(".", ",") : "Baru",
+  };
 }

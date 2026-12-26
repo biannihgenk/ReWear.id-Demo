@@ -1,27 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { initialBuyer, validBuyer } from "../src/domain/buyer.ts";
+import { validBuyer } from "../src/domain/buyer.ts";
 import { transition, balance, validCommerce } from "../src/domain/commerce.ts";
-import {
-  makerOrders,
-  practiceOrders,
-  operate,
-  summary,
-} from "../src/domain/partner.ts";
+import { makerOrders, operate, summary } from "../src/domain/partner.ts";
+import { ecosystem } from "../src/data/ecosystem.ts";
 const safe = { fibres: true, seams: true, dimensions: true, decision: "safe" };
 function setup() {
-  const state = practiceOrders(initialBuyer(), "perca", 10000000);
-  state.commerce.portal = { makerId: "perca", active: true };
+  const state = ecosystem(undefined, 10000000);
+  state.commerce.orders = state.commerce.orders.filter(
+    (o) => o.status === "paid" || o.status === "accepted",
+  );
   return state;
 }
-test("Practice orders are shared, priced and created only once", () => {
-  const s = setup();
+test("Seed timeline persists once, with the right buyer and maker", () => {
+  const s = ecosystem(undefined, 10000000);
   assert.ok(validBuyer(s));
-  assert.equal(practiceOrders(s, "perca", 11000000), s);
-  assert.equal(makerOrders(s.commerce, "sari").length, 0);
+  assert.deepEqual(ecosystem(s, 11000000), s);
+  assert.equal(makerOrders(s.commerce, "sari").length, 2);
   const { held, income, pending } = summary(makerOrders(s.commerce, "perca"));
-  assert.equal(held, 58500);
-  assert.equal(income, 0);
+  assert.equal(held, 351000);
+  assert.equal(income, 643500);
   assert.equal(pending.length, 1);
   assert.ok(s.history.some((h) => h.id === pending[0].concept.id));
 });
@@ -30,12 +28,12 @@ test("Only the active owner can process the current version", () => {
   const o = c.orders.find((o) => o.status === "paid");
   const accept = { target: "accepted" };
   assert.equal(operate(c, "sari", o.id, 1, accept, 10000000), c);
-  const other = { ...c, portal: { active: true, makerId: "sari" } };
+  const other = { ...c, orders: [{ ...o, makerId: "sari" }] };
   assert.equal(
-    operate(other, "sari", o.id, 1, accept, 10000000).orders.find(
+    operate(other, "perca", o.id, 1, accept, 10000000).orders.find(
       (x) => x.id === o.id,
     ),
-    o,
+    other.orders[0],
   );
   const next = operate(c, "perca", o.id, 1, accept, 10000000);
   assert.equal(summary(next.orders).held, 117000);

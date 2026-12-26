@@ -1,26 +1,27 @@
+import { Gallery, useStudio } from "../business/shared";
+import { Reviews } from "../business/reputation";
+import { business, promotionEnd } from "@/domain/business";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { designById, makers, rupiah, type Maker } from "@/data/catalog";
 import {
-  designById,
-  makerById,
-  makers,
-  rupiah,
-  type Maker,
-} from "@/data/catalog";
-import { beginCheckout, rating } from "@/domain/commerce";
+  beginCheckout,
+  rating,
+  primaryMaker,
+  available,
+} from "@/domain/commerce";
 import type { Concept } from "@/domain/buyer";
 import { Button } from "@/components/ui/controls";
-import { Art, Heading, route } from "../buyer/shared";
+import { Art, Heading, route, PhotoView } from "../buyer/shared";
 import {
   CaretRight,
   ClockCounterClockwise,
   MagnifyingGlass,
   MapPin,
   Star,
-  SealCheck,
 } from "../buyer/icons";
-import { useCommerce } from "./common";
+import { dateLabel, useCommerce } from "./common";
 
 const before: Record<string, string> = {
   kawung: "jaket",
@@ -49,10 +50,19 @@ export function MakerRow({
       : "";
   return (
     <Link className="maker-row" href={makerLink(maker, concept) + back}>
-      <Art id={maker.id} />
+      {maker.id === primaryMaker ? (
+        <PhotoView photo={business(c).profile.portrait} />
+      ) : (
+        <Art id={maker.id} />
+      )}
       <div>
         <div className="indicators">
-          {maker.sponsor && <small className="sponsor">Sponsor</small>}
+          {maker.id === primaryMaker && (
+            <small>{available(c, maker.id) ? "Mitra utama" : "Dijeda"}</small>
+          )}
+          {maker.sponsor && available(c, maker.id) && (
+            <small className="sponsor">Sponsor</small>
+          )}
           {score(maker, concept) > 0 && <small>Cocok untukmu</small>}
         </div>
         <h3>{maker.name}</h3>
@@ -86,7 +96,9 @@ export function Marketplace({ id }: { id: string }) {
     setParams(next);
     window.history.replaceState(null, "", "?" + next.toString());
   }
-  const items = makers
+  const studio = useStudio();
+  const directory = makers.map((m) => (m.id === studio.id ? studio : m));
+  const items = directory
     .filter(
       (m) =>
         (!area || m.area === area) &&
@@ -109,11 +121,15 @@ export function Marketplace({ id }: { id: string }) {
         return rating(b, c).stars - rating(a, c).stars;
       if (sort === "Paling cepat") return parseInt(a.days) - parseInt(b.days);
       return (
+        Number(available(c, b.id)) - Number(available(c, a.id)) ||
+        Number(b.id === primaryMaker && b.sponsor) -
+          Number(a.id === primaryMaker && a.sponsor) ||
+        Number(b.id === primaryMaker) - Number(a.id === primaryMaker) ||
         score(b, design) - score(a, design) ||
         Number(b.sponsor) - Number(a.sponsor)
       );
     });
-  const maker = makerById(id);
+  const maker = directory.find((m) => m.id === id);
   if (maker) return <MakerProfile maker={maker} selected={design} />;
   return (
     <>
@@ -125,6 +141,28 @@ export function Marketplace({ id }: { id: string }) {
             {design.material} · {design.style}
           </span>
           <CaretRight aria-hidden />
+        </Link>
+      ) : studio.sponsor &&
+        available(c, studio.id) &&
+        !query &&
+        !area &&
+        !affordable &&
+        category === "Semua" &&
+        sort === "Rekomendasi" ? (
+        <Link
+          href={
+            makerLink(studio) + "&back=" + encodeURIComponent(params.toString())
+          }
+          className="market-banner featured-studio"
+        >
+          <PhotoView photo={business(c).profile.studio} />
+          <h2>
+            <small>Sponsor · Mitra pilihan</small>
+            {studio.name}
+            <span>
+              Lihat karya <CaretRight aria-hidden />
+            </span>
+          </h2>
         </Link>
       ) : (
         <div className="market-banner">
@@ -147,15 +185,17 @@ export function Marketplace({ id }: { id: string }) {
         />
       </div>
       <div className="chips">
-        {["Semua", "Batik", "Denim", "Sulam", "Rajut"].map((key) => (
-          <button
-            key={key}
-            aria-pressed={category === key}
-            onClick={() => filter("specialty", key)}
-          >
-            {key}
-          </button>
-        ))}
+        {["Semua", "Batik", "Denim", "Sulam", "Rajut", "Tenun", "Blazer"].map(
+          (key) => (
+            <button
+              key={key}
+              aria-pressed={category === key}
+              onClick={() => filter("specialty", key)}
+            >
+              {key}
+            </button>
+          ),
+        )}
       </div>
       <div className="filters">
         <select
@@ -164,8 +204,8 @@ export function Marketplace({ id }: { id: string }) {
           onChange={(e) => filter("area", e.target.value)}
         >
           <option value="">Semua area</option>
-          {makers.map((m) => (
-            <option key={m.id}>{m.area}</option>
+          {[...new Set(directory.map((m) => m.area))].map((area) => (
+            <option key={area}>{area}</option>
           ))}
         </select>
         <select
@@ -192,7 +232,8 @@ export function Marketplace({ id }: { id: string }) {
         Jasa hingga Rp55.000
       </label>
       <p className="micro">
-        Mitra fiktif · Foto ilustrasi AI · Sponsor menandai promosi berbayar.
+        Coba dua peran dengan {studio.name}. Mitra lain memakai simulasi
+        bantuan. Sponsor menandai promosi berbayar.
       </p>
       {items.map((m) => (
         <MakerRow key={m.id} maker={m} concept={design} />
@@ -229,7 +270,8 @@ function MakerProfile({
   );
   const design = state.history.find((d) => d.id === designId);
   const [work, setWork] = useState(maker.portfolio[0]!);
-  const reviews = c.orders.filter((o) => o.makerId === maker.id && o.review);
+  const primary = maker.id === primaryMaker;
+  const profile = business(c).profile;
   const stats = rating(maker, c);
   async function start() {
     if (!design) return;
@@ -245,12 +287,25 @@ function MakerProfile({
   return (
     <>
       <div className="atelier">
-        <Art id={"atelier-" + maker.id} />
-        <Art id={maker.id} alt={maker.name} />
+        {primary ? (
+          <PhotoView photo={profile.studio} />
+        ) : (
+          <Art id={"atelier-" + maker.id} />
+        )}
+        {primary ? (
+          <PhotoView photo={profile.portrait} />
+        ) : (
+          <Art id={maker.id} alt={maker.name} />
+        )}
       </div>
       <div className="profile-info">
         <span className="micro">
-          Profil fiktif · Foto ilustrasi AI{maker.sponsor ? " · Sponsor" : ""}
+          Profil fiktif · Demo
+          {maker.sponsor && available(c, maker.id) ? " · Sponsor" : ""}
+          {primary &&
+            maker.sponsor &&
+            profile.available &&
+            " hingga " + dateLabel(promotionEnd(business(c)))}
         </span>
         <h2>{maker.name}</h2>
         <div className="meta">
@@ -260,6 +315,11 @@ function MakerProfile({
           {maker.area}
         </div>
         <p>{maker.bio}</p>
+        {primary && (
+          <p className="micro">
+            {profile.experience} · {profile.equipment}
+          </p>
+        )}
         <div className="meta">
           <ClockCounterClockwise aria-hidden />
           {maker.days} hari · Mulai {rupiah(maker.fee)}
@@ -276,42 +336,42 @@ function MakerProfile({
         ))}
       </div>
       <Heading>Karya pilihan</Heading>
-      <div className="compare">
-        <figure>
-          <Art id={before[work] ?? "old-" + work} alt="Pakaian awal" />
-          <figcaption>Sebelum</figcaption>
-        </figure>
-        <figure>
-          <Art id={work} alt={designById(work)?.title} />
-          <figcaption>Sesudah</figcaption>
-        </figure>
-      </div>
-      <div className="chips wrap">
-        {maker.portfolio.map((item) => (
-          <button
-            key={item}
-            aria-pressed={work === item}
-            onClick={() => setWork(item)}
-          >
-            {designById(item)?.title}
-          </button>
-        ))}
-      </div>
-      <Heading>Ulasan pelanggan</Heading>
-      {reviews.map((order) => (
-        <div key={order.id} className="testimonial">
-          <strong>Ulasanmu · {order.review!.stars}/5</strong>
-          <p>{order.review!.comment}</p>
-        </div>
-      ))}
-      <div className="testimonial">
-        <strong>
-          <SealCheck weight="fill" aria-hidden />
-          Pelanggan demo · 5/5
-        </strong>
-        <p>{maker.testimonial}</p>
-      </div>
+      {primary ? (
+        <Gallery />
+      ) : (
+        <>
+          <div className="compare">
+            <figure>
+              <Art id={before[work] ?? "old-" + work} alt="Pakaian awal" />
+              <figcaption>Sebelum</figcaption>
+            </figure>
+            <figure>
+              <Art id={work} alt={designById(work)?.title} />
+              <figcaption>Sesudah</figcaption>
+            </figure>
+          </div>
+          <div className="chips wrap">
+            {maker.portfolio.map((item) => (
+              <button
+                key={item}
+                aria-pressed={work === item}
+                onClick={() => setWork(item)}
+              >
+                {designById(item)?.title}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <Heading>Desain untuk dijahit</Heading>
+      {design && (
+        <Link
+          className="text-action"
+          href={route("studio") + "&maker=" + maker.id}
+        >
+          Buat desain di Studio AI
+        </Link>
+      )}
       {design ? (
         <div className="design-select">
           <Art id={design.design} />
@@ -332,23 +392,36 @@ function MakerProfile({
           Buat satu konsep di Studio untuk memesan jasa {maker.name}.
         </p>
       )}
-      <div className="purchase">
-        {design && (
-          <small>
-            {designById(design.design)?.title} · {design.material}
-          </small>
-        )}
-        {design ? (
-          <Button onClick={start}>Pesan dengan penjahit ini</Button>
-        ) : (
+      <Heading>Ulasan pelanggan</Heading>
+      <Reviews makerId={maker.id} />
+      {!available(c, maker.id) ? (
+        <div className="purchase">
           <Link
             className="action"
-            href={route("studio") + "&maker=" + maker.id}
+            href={route("makers") + (design ? "&concept=" + design.id : "")}
           >
-            Buat desain di Studio AI
+            Dijeda · Cari mitra lain
           </Link>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="purchase">
+          {design && (
+            <small>
+              {designById(design.design)?.title} · {design.material}
+            </small>
+          )}
+          {design ? (
+            <Button onClick={start}>Pesan dengan penjahit ini</Button>
+          ) : (
+            <Link
+              className="action"
+              href={route("studio") + "&maker=" + maker.id}
+            >
+              Buat desain di Studio AI
+            </Link>
+          )}
+        </div>
+      )}
     </>
   );
 }

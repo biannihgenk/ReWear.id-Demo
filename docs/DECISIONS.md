@@ -26,3 +26,7 @@ Satu transaksi IndexedDB mengonsumsi ID checkout dan menyimpan harga beserta pil
 ## Phase 04A
 
 Portal memakai snapshot IndexedDB dan transisi yang sama dengan Buyer. Tidak ada salinan antrean atau saldo terpisah. Profil demo berlaku lokal dan tidak menyediakan autentikasi. Checklist pemeriksaan dan keputusan disimpan dalam peristiwa pesanan. Dialog penolakan menjaga alasan dan tombol tetap terlihat pada layar kecil.
+
+## Phase 04B
+
+Satu snapshot IndexedDB menyimpan aktivitas Nara dan Studio Perca. Migrasi menambahkan data contoh sekali dengan penanda versi di `commerce.business`. Pembaruan menggunakan transaksi baca-tulis, BroadcastChannel dan pemuatan ulang saat tab mendapat fokus. `commerceTransaction` tersedia untuk integrasi Admin berikutnya. Peran demo tanpa autentikasi hanya untuk simulasi lokal.

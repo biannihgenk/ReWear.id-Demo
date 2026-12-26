@@ -9,9 +9,12 @@ import { useCommerce } from "../commerce/common";
 import { CaretRight } from "../buyer/icons";
 
 export const titles = {
-  login: "Fashion Maker",
-  join: "Daftar mitra",
-  verify: "Verifikasi & kurasi",
+  settings: "Edit profil",
+  work: "Karya portofolio",
+  transaction: "Detail transaksi",
+  growth: "Promosi & performa",
+  tickets: "Garansi & keluhan",
+  reviews: "Ulasan pelanggan",
   home: "Beranda",
   orders: "Pesanan",
   wallet: "Dompet",
@@ -20,7 +23,7 @@ export const titles = {
   tech: "AI Digital Tech-Pack",
   check: "Pre-Cutting Check",
   guide: "Panduan kerja",
-  updates: "Perlu perhatian",
+  updates: "Notifikasi",
 };
 export type Screen = keyof typeof titles;
 export const path = (view: Screen, id?: string) =>

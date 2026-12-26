@@ -34,7 +34,8 @@ export function DemoIndex() {
           Coba ReWear.id
         </h2>
         <p className="text-caption text-muted">
-          Pilih peran untuk menjelajahi ReWear.id tanpa akun.
+          Coba pesanan yang sama dari dua sisi. Semua transaksi adalah simulasi
+          lokal.
         </p>
         <nav aria-label="Peran demo" className="grid gap-3">
           {roles.map((role) => (

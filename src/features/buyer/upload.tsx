@@ -5,7 +5,7 @@ import { Art, PhotoView } from "./shared";
 import { Camera, X, Plus } from "./icons";
 import { useBuyer } from "./state";
 
-async function decode(file: File): Promise<Photo> {
+export async function decode(file: File): Promise<Photo> {
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
     file.size > 8 * 1024 * 1024

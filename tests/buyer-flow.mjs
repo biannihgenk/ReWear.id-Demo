@@ -56,7 +56,7 @@ try {
   await visible("Disimpan ke koleksi");
   await page.reload();
   await visible("Saku kanan");
-  await link("4 kredit AI").waitFor();
+  await link("8 kredit AI").waitFor();
   await page
     .locator(".compare img")
     .first()
@@ -72,12 +72,16 @@ try {
   await visible("Tote Denim Boro");
   await button(/Buat konsep/).click();
   await visible("Sesudah · Simulasi");
-  await link("3 kredit AI").waitFor();
+  await link("7 kredit AI").waitFor();
   await link("Koleksi").click();
   await button("Hasil Studio").click();
-  await link(/Kemeja Senja/).waitFor();
+  await link(/Kemeja Senja/)
+    .first()
+    .waitFor();
   await link("Riwayat desain").click();
-  await link(/Tote Denim Boro/).click();
+  await link(/Tote Denim Boro/)
+    .first()
+    .click();
   await link("Lihat penjahit lokal").click();
   await link(/Jahit Bu Sari/).click();
   await visible("Karya pilihan");
@@ -85,11 +89,13 @@ try {
   await link("Kembali ke pilihan peran").click();
   await button("Reset").click();
   await button("Reset demo").click();
-  await visible("Pilihan peran sudah dihapus.");
+  await visible("Data demo telah dipulihkan.");
   await link(/Buyer/).click();
-  await link("5 kredit AI").waitFor();
+  await link("9 kredit AI").waitFor();
   await link("Koleksi").click();
-  await link("Cari inspirasi").waitFor();
+  await link(/Rompi Kanopi/)
+    .first()
+    .waitFor();
   assert.deepEqual(errors, []);
   console.log("Buyer journey OK");
 } finally {

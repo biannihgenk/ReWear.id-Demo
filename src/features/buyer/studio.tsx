@@ -18,6 +18,7 @@ import {
   toggle,
   type Draft,
 } from "@/domain/buyer";
+import { makerName } from "@/domain/commerce";
 import { useBuyer } from "./state";
 import {
   Art,
@@ -177,7 +178,11 @@ export function Studio() {
       <p className="hint">
         Simulasi lokal · Foto hanya disimpan di browser ini.
       </p>
-      {maker && <p className="points-strip">Desain untuk {maker.name}</p>}
+      {maker && (
+        <p className="points-strip">
+          Desain untuk {makerName(state.commerce, maker.id)}
+        </p>
+      )}
       <fieldset disabled={busy || loading}>
         <Heading>Pakaianmu</Heading>
         <Upload busy={busy} onBusy={setBusy} />
@@ -313,7 +318,7 @@ export function Result({ id }: { id: string }) {
             className="action"
             href={route("maker", maker.id) + "&concept=" + id}
           >
-            Lanjut ke {maker.name}
+            Lanjut ke {makerName(state.commerce, maker.id)}
           </Link>
         )}
         <Link

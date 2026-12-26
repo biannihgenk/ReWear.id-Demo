@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/controls";
-import { designById, makerById, rupiah } from "@/data/catalog";
+import { designById, rupiah } from "@/data/catalog";
 import {
   closed,
+  buyerOrders,
+  primaryMaker,
+  makerName,
   actorFor,
   labels,
   nextStatuses,
@@ -28,7 +31,7 @@ import {
 export function Orders() {
   const { c, state } = useCommerce();
   const [filter, setFilter] = useState("Semua");
-  const list = c.orders.filter(
+  const list = buyerOrders(c).filter(
     (o) =>
       filter === "Semua" ||
       (filter === "Selesai"
@@ -63,8 +66,7 @@ export function Orders() {
                 <Art id={design.design} />
                 <span>
                   <strong>Lanjutkan pembayaran</strong>
-                  {makerById(d.makerId)?.name} ·{" "}
-                  {designById(design.design)?.title}
+                  {makerName(c, d.makerId)} · {designById(design.design)?.title}
                 </span>
               </Link>
             )
@@ -121,7 +123,7 @@ const instructions: Record<Status, string> = {
   completed: "Terima kasih sudah memberi pakaianmu kesempatan kedua.",
 };
 function Actions({ order }: { order: Order }) {
-  const { changeOrder, notify } = useCommerce();
+  const { c, changeOrder, notify } = useCommerce();
   const [revise, setRevise] = useState(false);
   const [note, setNote] = useState("");
   const [invalid, setInvalid] = useState(false);
@@ -261,15 +263,15 @@ function Actions({ order }: { order: Order }) {
         </Confirm>
       </div>
     );
-  if (order.managed)
+  if (order.makerId === primaryMaker)
     return (
       <Link className="text-action" href={"/partner?view=order&id=" + order.id}>
-        Buka sebagai mitra demo
+        Lanjut di {makerName(c, order.makerId)}
       </Link>
     );
   return (
     <div className="partner-action">
-      <small>Simulasi tindakan mitra</small>
+      <small>Simulasi bantuan · Mitra pendukung</small>
       <Button disabled={busy} onClick={() => advance(next)}>
         {steps[next]}
       </Button>
@@ -306,6 +308,9 @@ function Completion({ order }: { order: Order }) {
         <div className="testimonial">
           <strong>Ulasanmu · {order.review.stars}/5</strong>
           <p>{order.review.comment}</p>
+          {order.review.reply && (
+            <blockquote>Balasan mitra · {order.review.reply}</blockquote>
+          )}
         </div>
       ) : (
         <section className="stack">
@@ -350,7 +355,7 @@ function Completion({ order }: { order: Order }) {
 }
 export function Tracking({ id }: { id: string }) {
   const { c } = useCommerce();
-  const o = c.orders.find((item) => item.id === id);
+  const o = buyerOrders(c).find((item) => item.id === id);
   if (!o)
     return (
       <Empty href={route("orders")} label="Riwayat pesanan">
@@ -380,7 +385,7 @@ export function Tracking({ id }: { id: string }) {
       <div className="section-head">
         <div>
           <small className="micro">
-            {orderNumber(o)} · {makerById(o.makerId)?.name}
+            {orderNumber(o)} · {makerName(c, o.makerId)}
           </small>
           <h2 aria-live="polite">{labels[o.status]}</h2>
         </div>

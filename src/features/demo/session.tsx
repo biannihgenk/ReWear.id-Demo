@@ -69,7 +69,7 @@ export function SessionStatus() {
               : isRole(snapshot)
                 ? `Terakhir dibuka · ${perspectives[snapshot].title}`
                 : resetStatus === "done"
-                  ? "Pilihan peran sudah dihapus."
+                  ? "Data demo telah dipulihkan."
                   : "Semua profil menggunakan data fiktif."}
       </p>
       {(snapshot !== null || resetStatus === "failed") && (
@@ -83,10 +83,10 @@ export function SessionStatus() {
         aria-labelledby="reset-title"
         aria-describedby="reset-info"
       >
-        <h2 id="reset-title">Reset demo?</h2>
+        <h2 id="reset-title">Pulihkan data awal?</h2>
         <p className="my-4 text-body" id="reset-info">
-          Profil, pesanan, foto, riwayat, dan koleksi demo di browser ini akan
-          dihapus. Kredit kembali ke saldo awal.
+          Perubahan profil, foto, pesanan dan transaksi lokal akan dihapus.
+          Seluruh data latihan Buyer dan Studio Perca kembali ke kondisi awal.
         </p>
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={() => dialog.current?.close()}>

@@ -8,8 +8,9 @@ import { route, useMakerParam } from "./shared";
 import { Marketplace } from "../commerce/market";
 import { Orders, Tracking } from "../commerce/orders";
 import { CheckoutPage } from "../commerce/checkout";
-import { Settings, Help, Inbox, Rewards } from "../commerce/account";
-import { notifications } from "@/domain/commerce";
+import { Settings, Help, Rewards } from "../commerce/account";
+import { notices } from "@/domain/notices";
+import { Inbox } from "../business/inbox";
 import { Home } from "./home";
 import { Catalog, Detail, Library } from "./catalog";
 import { Studio, Result } from "./studio";
@@ -129,7 +130,7 @@ function Shell() {
     "result",
     "detail",
   ].includes(view);
-  const unread = notifications(state.commerce).some(
+  const unread = notices(state.commerce).some(
     (e) => !state.commerce.read.includes(e.key),
   );
   const back = new URLSearchParams(params.get("back") ?? "");

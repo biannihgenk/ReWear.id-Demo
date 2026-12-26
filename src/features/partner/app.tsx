@@ -4,13 +4,21 @@ import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { WalletIcon } from "@phosphor-icons/react/dist/csr/Wallet";
 import { BrandLink } from "@/components/layouts/app-frame";
-import { makerById } from "@/data/catalog";
-import { makerOrders, needsWork } from "@/domain/partner";
+import { business } from "@/domain/business";
+import { notices } from "@/domain/notices";
+import { primaryMaker } from "@/domain/commerce";
+import { useStudio } from "../business/shared";
+import { Profile, Settings, WorkEditor } from "../business/profile";
+import { Wallet, Transaction, Growth } from "../business/money";
+import { Reviews } from "../business/reputation";
+import { Tickets } from "../business/tickets";
+import { Inbox } from "../business/inbox";
+import { makerOrders } from "@/domain/partner";
 import { BuyerProvider } from "../buyer/state";
 import { ArrowLeft, Bell, House, Package, UserCircle } from "../buyer/icons";
 import { useCommerce } from "../commerce/common";
-import { Login, Verify, Guide } from "./access";
-import { Dashboard, OrderList, Profile, Wallet } from "./dashboard";
+import { Guide } from "./access";
+import { Dashboard, OrderList } from "./dashboard";
 import { Detail, CheckFabric } from "./operations";
 import { TechPack } from "./tech";
 import { path, titles, type Screen } from "./shared";
@@ -25,67 +33,66 @@ function Portal() {
   const { c } = useCommerce();
   const params = useSearchParams();
   const id = params.get("id") ?? "";
-  const requested = params.get("view") ?? (c.portal?.active ? "home" : "login");
-  const view = Object.hasOwn(titles, requested)
+  const requested = params.get("view") ?? "home";
+  const screen = Object.hasOwn(titles, requested)
     ? (requested as Screen)
     : "home";
-  const screen: Screen =
-    view === "login" || view === "join"
-      ? view
-      : !c.portal
-        ? "login"
-        : !c.portal.active
-          ? "verify"
-          : view;
-  const maker =
-    makerById(c.portal?.makerId ?? c.orders[0]?.makerId ?? "perca") ??
-    makerById("perca")!;
-  const orders = makerOrders(c, maker.id);
+  const maker = useStudio();
+  const orders = makerOrders(c, primaryMaker).reverse();
   const order = orders.find((o) => o.id === id);
-  const access = ["login", "join", "verify"].includes(screen);
-  const back: Screen = access
-    ? "login"
-    : screen === "order"
-      ? "orders"
-      : screen === "tech" || screen === "check"
-        ? "order"
-        : screen === "guide"
-          ? "profile"
-          : "home";
+  const unread = notices(c, true).some(
+    (n) => !business(c).partnerRead.includes(n.key),
+  );
+  const previous: Partial<Record<Screen, Screen>> = {
+    settings: "profile",
+    reviews: "profile",
+    work: "profile",
+    tickets: "profile",
+    transaction: "wallet",
+    guide: "profile",
+    order: "orders",
+    tech: "order",
+    check: "order",
+  };
+  const back = previous[screen] ?? "home";
   const active =
-    screen === "guide"
+    back === "profile"
       ? "profile"
-      : ["order", "tech", "check", "updates"].includes(screen)
-        ? "orders"
-        : screen;
+      : screen === "transaction"
+        ? "wallet"
+        : ["tech", "check", "order"].includes(screen)
+          ? "orders"
+          : screen;
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = titles[screen] + " · Mitra ReWear.id";
   }, [screen, id]);
   function content() {
     switch (screen) {
-      case "login":
-      case "join":
-        return <Login selected={maker} join={screen === "join"} />;
-      case "verify":
-        return <Verify maker={maker} join={params.has("join")} />;
       case "home":
         return <Dashboard maker={maker} orders={orders} />;
       case "orders":
-      case "updates":
-        return (
-          <OrderList
-            maker={maker}
-            orders={orders}
-            updates={screen === "updates"}
-          />
-        );
+        return <OrderList maker={maker} orders={orders} />;
       case "profile":
-        return <Profile maker={maker} />;
-      case "wallet":
-        return <Wallet orders={orders} />;
+        return <Profile />;
+      case "updates":
+        return <Inbox partner />;
       case "guide":
         return <Guide />;
+      case "settings":
+        return <Settings />;
+      case "work":
+        return <WorkEditor id={id} />;
+      case "transaction":
+        return <Transaction id={id} />;
+      case "growth":
+        return <Growth />;
+      case "reviews":
+        return <Reviews partner />;
+      case "tickets":
+        return <Tickets partner id={id} />;
+      case "wallet":
+        return <Wallet />;
       default:
         if (!order)
           return (
@@ -113,7 +120,7 @@ function Portal() {
   return (
     <>
       <header className="buyer-head">
-        {screen === "home" || screen === "login" ? (
+        {screen === "home" ? (
           <>
             <BrandLink />
             <span className="p-tag">Mitra</span>
@@ -130,40 +137,36 @@ function Portal() {
             <h1>{titles[screen]}</h1>
           </div>
         )}
-        {!access && screen !== "updates" && (
+        {screen !== "updates" && (
           <Link
             className="icon-link"
             href={path("updates")}
-            aria-label="Perlu perhatian"
-            data-new={orders.some(needsWork)}
+            aria-label="Notifikasi"
+            data-new={unread}
           >
             <Bell size={23} />
           </Link>
         )}
       </header>
-      <main key={screen + id + maker.id} className={access ? "p-access" : ""}>
-        {content()}
-      </main>
-      {!access && (
-        <nav aria-label="Navigasi mitra" className="dock">
-          {tabs.map(([key, Icon]) => (
-            <Link
-              key={key}
-              aria-current={active === key ? "page" : undefined}
-              href={path(key)}
-            >
-              <span>
-                <Icon
-                  weight={active === key ? "fill" : "regular"}
-                  size={24}
-                  aria-hidden
-                />
-              </span>
-              {titles[key]}
-            </Link>
-          ))}
-        </nav>
-      )}
+      <main key={screen + id + maker.id}>{content()}</main>
+      <nav aria-label="Navigasi mitra" className="dock">
+        {tabs.map(([key, Icon]) => (
+          <Link
+            key={key}
+            aria-current={active === key ? "page" : undefined}
+            href={path(key)}
+          >
+            <span>
+              <Icon
+                weight={active === key ? "fill" : "regular"}
+                size={24}
+                aria-hidden
+              />
+            </span>
+            {titles[key]}
+          </Link>
+        ))}
+      </nav>
     </>
   );
 }

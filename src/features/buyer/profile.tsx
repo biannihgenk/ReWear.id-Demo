@@ -1,9 +1,10 @@
+import { notices } from "@/domain/notices";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/controls";
 import { designById } from "@/data/catalog";
 import { businessRules } from "@/config/business";
-import { balance, notifications } from "@/domain/commerce";
+import { balance, buyerOrders } from "@/domain/commerce";
 import { Art, Heading, route, useMakerParam } from "./shared";
 import {
   CaretRight,
@@ -21,7 +22,7 @@ import {
 import { Confirm, useCommerce } from "../commerce/common";
 export function Account() {
   const { state, c } = useCommerce();
-  const unread = notifications(c).filter((e) => !c.read.includes(e.key)).length;
+  const unread = notices(c).filter((e) => !c.read.includes(e.key)).length;
   const rows = [
     [
       "Profil & ukuran",
@@ -29,7 +30,7 @@ export function Account() {
       "settings",
       Gear,
     ],
-    ["Pesanan", c.orders.length, "orders", Package],
+    ["Pesanan", buyerOrders(c).length, "orders", Package],
     ["Notifikasi", unread + " baru", "inbox", Bell],
     ["Eco-Points", balance(c), "rewards", Leaf],
     ["Kredit AI & paket", state.credits, "credits", Sparkle],

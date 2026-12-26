@@ -1,23 +1,23 @@
+import { business, wallet, ticketStatus } from "@/domain/business";
+
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/controls";
 import { rupiah, type Maker } from "@/data/catalog";
 import { closed, earnings, rating, type Order } from "@/domain/commerce";
-import { summary, practiceOrders, needsWork } from "@/domain/partner";
-import { Art, Heading, route } from "../buyer/shared";
+import { needsWork } from "@/domain/partner";
+import { Art, Heading, PhotoView } from "../buyer/shared";
 import {
   CaretRight,
   Star,
+  Headset,
+  Sparkle,
+  ArrowsLeftRight,
   ClockCounterClockwise,
   MagnifyingGlass,
 } from "../buyer/icons";
-import {
-  Confirm,
-  orderNumber,
-  dateLabel,
-  useCommerce,
-} from "../commerce/common";
+import { orderNumber, useCommerce } from "../commerce/common";
 import { Badge, Jump, path, Scene, titleOf } from "./shared";
 
 type Props = { maker: Maker; orders: Order[] };
@@ -51,38 +51,26 @@ export function Row({ order: o }: { order: Order }) {
     </Link>
   );
 }
-function Empty({ maker }: { maker: Maker }) {
-  const { update } = useCommerce();
+function Empty() {
   return (
     <div className="empty">
       <Scene name="empty" />
-      <h2>Meja kerja masih kosong</h2>
-      <p>
-        Buat pesanan dari Buyer untuk {maker.name} atau mulai dengan data
-        latihan.
-      </p>
-      <Link className="action" href={route("maker", maker.id)}>
-        Pesan sebagai Buyer
+      <p>Belum ada pesanan.</p>
+      <Link className="action" href="/buyer">
+        Buka Buyer
       </Link>
-      <Confirm
-        title="Tambahkan pesanan latihan?"
-        label="Coba pesanan latihan"
-        confirm="Tambahkan"
-        onConfirm={() =>
-          void update((s) => practiceOrders(s, maker.id, Date.now()))
-        }
-      >
-        <p>
-          Dua pesanan contoh juga akan terlihat di riwayat Buyer pada perangkat
-          ini.
-        </p>
-      </Confirm>
     </div>
   );
 }
 export function Dashboard({ maker, orders }: Props) {
   const { c } = useCommerce();
-  const { active, pending, working, income, held } = summary(orders);
+  const { active, pending, working, income, held, available } = wallet(c);
+  const { profile } = business(c);
+  const done = orders.filter((o) => o.settlement).length;
+  const open = c.tickets.filter(
+    (t) =>
+      ticketStatus(t) !== "closed" && orders.some((o) => o.id === t.orderId),
+  ).length;
   const urgent =
     working.find((o) => o.status === "revision") ??
     pending[0] ??
@@ -91,10 +79,12 @@ export function Dashboard({ maker, orders }: Props) {
   return (
     <>
       <div className="p-welcome">
-        <Art id={maker.id} />
+        <PhotoView photo={profile.portrait} />
         <div>
           <h1>{maker.name}</h1>
-          <small>{maker.area}, Malang · Mitra aktif</small>
+          <small>
+            {maker.area} · {profile.available ? "Mitra aktif" : "Dijeda"} · Demo
+          </small>
         </div>
         <span>
           <Star weight="fill" aria-hidden />
@@ -103,8 +93,8 @@ export function Dashboard({ maker, orders }: Props) {
       </div>
       <section className="p-totals">
         <Link href={path("wallet")}>
-          <small>Upah bersih</small>
-          <strong>{rupiah(income)}</strong>
+          <small>Saldo siap tarik</small>
+          <strong>{rupiah(available)}</strong>
           <span>Tertahan · {rupiah(held)}</span>
           <CaretRight aria-hidden />
         </Link>
@@ -117,12 +107,23 @@ export function Dashboard({ maker, orders }: Props) {
           </Link>
         </div>
       </section>
+      <div className="b-quick">
+        <Link href={path("growth")}>
+          <Sparkle weight="fill" aria-hidden /> Promosi
+        </Link>
+        <Link href={path("tickets")}>
+          <Headset aria-hidden /> Tiket · {open}
+        </Link>
+        <Link href="/buyer">
+          <ArrowsLeftRight aria-hidden /> Buyer
+        </Link>
+      </div>
       {urgent && (
         <Link className="p-reminder" href={path("order", urgent.id)}>
           <ClockCounterClockwise size={22} />
           <span>
             {urgent.status === "paid"
-              ? "Tinjau pesanan terlama"
+              ? "Tinjau pesanan masuk"
               : urgent.status === "revision"
                 ? "Tinjau revisi pelanggan"
                 : urgent.status === "inspection"
@@ -134,12 +135,12 @@ export function Dashboard({ maker, orders }: Props) {
         </Link>
       )}
       {!orders.length ? (
-        <Empty maker={maker} />
+        <Empty />
       ) : (
         <>
           <Heading to={path("orders") + "&tab=new"}>Pesanan masuk</Heading>
           {pending.length ? (
-            <Row order={pending[0]!} />
+            <Row order={pending.at(-1)!} />
           ) : (
             <p className="hint">Semua pesanan sudah ditinjau.</p>
           )}
@@ -151,6 +152,17 @@ export function Dashboard({ maker, orders }: Props) {
           )}
         </>
       )}
+      <Heading>Performa usaha</Heading>
+      <dl className="p-size">
+        <div>
+          <dt>Total upah bersih</dt>
+          <dd>{rupiah(income)}</dd>
+        </div>
+        <div>
+          <dt>Pesanan selesai</dt>
+          <dd>{done}</dd>
+        </div>
+      </dl>
       <Jump label="Panduan kerja mitra" to={path("guide")} />
     </>
   );
@@ -162,17 +174,12 @@ const filters = {
   active: "Aktif",
   closed: "Riwayat",
 };
-export function OrderList({
-  orders,
-  maker,
-  updates = false,
-}: Props & { updates?: boolean }) {
+export function OrderList({ orders }: Props) {
   const router = useRouter();
   const params = useSearchParams();
   const tab = params.get("tab") ?? "all";
   const [query, setQuery] = useState("");
   const rows = orders.filter((o) => {
-    if (updates && !needsWork(o)) return false;
     if (
       (tab === "new" && o.status !== "paid") ||
       (tab === "work" && (o.status === "paid" || closed(o))) ||
@@ -187,36 +194,32 @@ export function OrderList({
   });
   return (
     <>
-      {!updates && (
-        <>
-          <div className="search">
-            <MagnifyingGlass size={20} />
-            <input
-              aria-label="Cari pesanan"
-              type="search"
-              placeholder="Cari nomor, nama, atau desain"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-          <div className="chips">
-            {Object.entries(filters).map(([key, label]) => (
-              <button
-                key={key}
-                aria-pressed={tab === key}
-                onClick={() => router.replace(path("orders") + "&tab=" + key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+      <div className="search">
+        <MagnifyingGlass size={20} />
+        <input
+          aria-label="Cari pesanan"
+          type="search"
+          placeholder="Cari nomor, nama, atau desain"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+      <div className="chips">
+        {Object.entries(filters).map(([key, label]) => (
+          <button
+            key={key}
+            aria-pressed={tab === key}
+            onClick={() => router.replace(path("orders") + "&tab=" + key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <p className="hint">
-        {rows.length} pesanan · Terlama dahulu · Nilai upah bersih
+        {rows.length} pesanan · Terbaru dahulu · Nilai upah bersih
       </p>
       {!orders.length ? (
-        <Empty maker={maker} />
+        <Empty />
       ) : rows.length ? (
         <>
           <h2 className="sr-only">Daftar pesanan mitra</h2>
@@ -227,11 +230,7 @@ export function OrderList({
       ) : (
         <div className="empty">
           <Scene name="empty" />
-          <p>
-            {updates
-              ? "Tidak ada tindakan mendesak."
-              : "Tidak ada pesanan yang cocok."}
-          </p>
+          <p>Tidak ada pesanan yang cocok.</p>
           <Button
             onClick={() => {
               setQuery("");
@@ -242,103 +241,6 @@ export function OrderList({
           </Button>
         </div>
       )}
-    </>
-  );
-}
-export function Wallet({ orders }: { orders: Order[] }) {
-  const { income, held } = summary(orders);
-  return (
-    <>
-      <div className="p-cover">
-        <Scene name="stitch" />
-        <div>
-          <small>Upah selesai · Simulasi</small>
-          <h2>{rupiah(income)}</h2>
-          <p>Tertahan · {rupiah(held)}</p>
-        </div>
-      </div>
-      <p className="hint">
-        Upah bersih ditahan sejak pesanan diterima hingga pelanggan
-        mengonfirmasi penerimaan. Bahan dan ongkir dihitung terpisah. Belum ada
-        pencairan nyata.
-      </p>
-      <Heading>Rincian upah</Heading>
-      <div className="list">
-        {orders
-          .slice()
-          .reverse()
-          .map((o) => (
-            <Link key={o.id} href={path("order", o.id)}>
-              <div>
-                {orderNumber(o)}
-                <p className="micro">
-                  {o.refund
-                    ? "Dikembalikan"
-                    : o.settlement
-                      ? "Selesai"
-                      : o.status === "paid"
-                        ? "Estimasi"
-                        : "Tertahan"}{" "}
-                  · {dateLabel(o.payment.at)}
-                </p>
-              </div>
-              <span>{rupiah(o.refund ? 0 : earnings(o.quote).makerNet)}</span>
-              <CaretRight />
-            </Link>
-          ))}
-      </div>
-      {!orders.length && <p className="hint">Belum ada transaksi.</p>}
-    </>
-  );
-}
-export function Profile({ maker }: { maker: Maker }) {
-  const router = useRouter();
-  const { commit } = useCommerce();
-  return (
-    <>
-      <div className="p-welcome">
-        <Art id={maker.id} />
-        <div>
-          <h2>{maker.name}</h2>
-          <small>
-            {maker.area} · {maker.skill}
-          </small>
-        </div>
-      </div>
-      <p className="hint">
-        Profil demo terkurasi · Identitas dan foto ilustratif.
-      </p>
-      <Jump to={path("guide")} label="Panduan & standar mutu" />
-      <Jump
-        to={route("maker", maker.id)}
-        label="Lihat profil publik di Buyer"
-      />
-      <Heading>Contoh transformasi</Heading>
-      <div className="compare">
-        <figure>
-          <Scene name="before" alt="Kemeja biru panjang" />
-          <figcaption>Sebelum</figcaption>
-        </figure>
-        <figure>
-          <Scene name="after" alt="Kemeja pendek panel batik" />
-          <figcaption>Sesudah</figcaption>
-        </figure>
-      </div>
-      <div className="list">
-        <Link href="/buyer">Buka Buyer</Link>
-        <Link href="/demo">Kembali ke pilihan peran</Link>
-      </div>
-      <div className="stack">
-        <Button
-          variant="secondary"
-          onClick={async () => {
-            await commit((c) => ({ ...c, portal: undefined }));
-            router.replace(path("login"));
-          }}
-        >
-          Keluar / ganti mitra
-        </Button>
-      </div>
     </>
   );
 }

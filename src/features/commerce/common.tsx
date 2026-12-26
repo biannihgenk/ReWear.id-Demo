@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/controls";
-import { designById, makerById, rupiah } from "@/data/catalog";
+import { designById, rupiah } from "@/data/catalog";
 import type { Concept } from "@/domain/buyer";
 import {
   amend,
+  makerName,
+  orderCode,
   labels,
   type Commerce,
   type Measurements,
@@ -31,8 +33,7 @@ export const dateLabel = (timestamp: number) =>
     hour: "2-digit",
     minute: "2-digit",
   });
-export const orderNumber = (order: Order) =>
-  "RW-" + order.id.slice(0, 8).toUpperCase();
+export const orderNumber = (order: Order) => orderCode(order.id);
 export function Confirm({
   title,
   label,
@@ -155,12 +156,13 @@ export function Breakdown({ price }: { price: Order["quote"] }) {
   );
 }
 export function OrderRow({ order }: { order: Order }) {
+  const { c } = useCommerce();
   return (
     <Link href={route("order", order.id)} className="resume order-row">
       <Art id={order.concept.design} />
       <div>
         <small>
-          {orderNumber(order)} · {makerById(order.makerId)?.name}
+          {orderNumber(order)} · {makerName(c, order.makerId)}
         </small>
         <strong>{designById(order.concept.design)?.title}</strong>
         <span>{labels[order.status]}</span>

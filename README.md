@@ -1,6 +1,6 @@
 # ReWear.id · Buyer & Fashion Maker
 
-Phase 04A menghubungkan portal mitra dengan pesanan Buyer di browser yang sama. Buyer menghubungkan desain Studio dengan pencarian mitra, checkout, persetujuan pola, pelacakan, ulasan dan Eco-Points. Semua transaksi dan tindakan penjahit dalam Buyer berupa simulasi lokal.
+Phase 04B menghubungkan portal mitra dengan pesanan Buyer di browser yang sama. Buyer menghubungkan desain Studio dengan pencarian mitra, checkout, persetujuan pola, pelacakan, ulasan dan Eco-Points. Semua transaksi dan tindakan penjahit dalam Buyer berupa simulasi lokal.
 
 ## Menjalankan secara lokal
 
@@ -23,7 +23,7 @@ Jika dependensi sudah terpasang, langsung gunakan npm run dev. Buka [demo lokal]
 | /admin         | Halaman sementara dengan tautan kembali                  |
 | /design-system | Pratinjau internal saat development, 404 pada produksi   |
 
-Pilih peran, kembali melalui logo, lalu muat ulang. Terakhir dibuka menampilkan pilihan yang disimpan. Reset meminta konfirmasi dan menghapus pilihan peran dan data lokal Buyer. Gunakan origin yang sama saat menguji persistensi.
+Pilih peran, kembali melalui logo, lalu muat ulang. Terakhir dibuka menampilkan pilihan yang disimpan. Reset meminta konfirmasi dan menghapus pilihan peran lalu memulihkan data awal kedua peran. Gunakan origin yang sama saat menguji persistensi.
 
 ## Pemeriksaan
 
@@ -78,8 +78,10 @@ Sebelum publikasi ganti papan PNG dengan ekspor resmi dan tinjau kembali depende
 
 Pilih Buyer, buka Inspirasi, cari desain, lalu simpan atau pilih template. Template premium membutuhkan konfirmasi simulasi. Di Studio, pilih pakaian contoh atau unggah hingga empat foto. Sesuaikan gaya dan material lalu buat konsep. Buka Koleksi untuk melihat simpanan, atau ikon riwayat untuk meninjau konsep. Ganti peran dari Profil. Jalankan `npm run test:buyer` dan `npm run test:commerce` saat server lokal aktif untuk mengulang alur di Chrome terisolasi.
 
-Foto dan konsep memakai IndexedDB lokal. Gunakan foto pakaian contoh. Reset di /demo menghapus data Buyer. Rincian aset dan simulasi ada di [panduan demo](docs/DEMO_EXPERIENCE.md).
+Foto dan konsep memakai IndexedDB lokal. Gunakan foto pakaian contoh. Reset di /demo memulihkan data awal. Rincian aset dan simulasi ada di [panduan demo](docs/DEMO_EXPERIENCE.md).
 
 ## Mencoba Fashion Maker
 
-Buka [/partner](http://127.0.0.1:3000/partner), pilih profil penjahit pesanan Buyer dan masuk melalui kurasi demo. Jika belum ada pesanan, centang opsi latihan untuk membuat dua contoh yang juga muncul di Buyer. Masuk ke detail, terima, tinjau Tech-Pack, catat penerimaan kain dan isi pemeriksaan. Gunakan tombol pindah peran pada pesanan untuk meminta revisi atau memberi persetujuan. Jalankan `npm run test:partner` dengan server lokal aktif.
+Pilih Buyer (Nara) atau Fashion Maker (Studio Perca) di [/demo](http://127.0.0.1:3000/demo). Buka RW-104 untuk validasi, RW-105 untuk persetujuan pola atau RW-106 untuk melanjutkan produksi. Untuk pesanan baru, pilih Studio Perca di marketplace. Gunakan tautan pada detail pesanan untuk berpindah peran. Mitra lain tetap memiliki pesanan sendiri dan memakai simulasi bantuan di Buyer.
+
+Dengan server lokal aktif, jalankan `npm run test:partner` untuk siklus pesanan dan `npm run test:business` untuk profil, promosi, tiket, dompet, sinkronisasi tab serta reset. Gunakan Chrome dan origin yang sama.

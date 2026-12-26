@@ -3,8 +3,16 @@ import { useRouter } from "next/navigation";
 import { useState, useOptimistic, useTransition } from "react";
 import { businessRules as rules } from "@/config/business";
 import { makerById, rupiah, designById } from "@/data/catalog";
-import { balance, pay, quote, type Checkout } from "@/domain/commerce";
-import { Art, Empty, Heading, route } from "../buyer/shared";
+import { useStudio } from "../business/shared";
+import {
+  buyerOrders,
+  available,
+  balance,
+  pay,
+  quote,
+  type Checkout,
+} from "@/domain/commerce";
+import { Art, PhotoView, Empty, Heading, route } from "../buyer/shared";
 import { CheckCircle, Storefront, Truck } from "../buyer/icons";
 import {
   Breakdown,
@@ -20,7 +28,7 @@ export function CheckoutPage({ id }: { id: string }) {
   const { state, c, commit, update, notify } = useCommerce();
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const order = c.orders.find((o) => o.id === id);
+  const order = buyerOrders(c).find((o) => o.id === id);
   const [saving, startSaving] = useTransition();
   const [draft, preview] = useOptimistic(
     c.drafts.find((item) => item.id === id),
@@ -28,7 +36,9 @@ export function CheckoutPage({ id }: { id: string }) {
       current ? { ...current, ...fields } : current,
   );
   const concept = state.history.find((d) => d.id === draft?.conceptId);
-  const maker = makerById(draft?.makerId ?? "");
+  const studio = useStudio();
+  const maker =
+    draft?.makerId === studio.id ? studio : makerById(draft?.makerId ?? "");
   if (order)
     return (
       <div className="receipt">
@@ -54,6 +64,15 @@ export function CheckoutPage({ id }: { id: string }) {
     return (
       <Empty href={route("makers")} label="Pilih penjahit">
         Ringkasan ini sudah tidak tersedia.
+      </Empty>
+    );
+  if (!available(c, maker.id))
+    return (
+      <Empty
+        href={route("makers") + "&concept=" + concept.id}
+        label="Pilih penjahit lain"
+      >
+        Studio sedang tidak menerima pesanan baru.
       </Empty>
     );
   const price = quote(maker, concept, draft);
@@ -89,7 +108,11 @@ export function CheckoutPage({ id }: { id: string }) {
         className="resume"
         href={route("maker", maker.id) + "&concept=" + concept.id}
       >
-        <Art id={maker.id} />
+        {maker.id === studio.id && c.business ? (
+          <PhotoView photo={c.business.profile.portrait} />
+        ) : (
+          <Art id={maker.id} />
+        )}
         <span>
           <strong>{maker.name}</strong>
           {maker.area} · {maker.days} hari

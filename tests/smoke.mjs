@@ -67,13 +67,20 @@ try {
     if (role === "buyer") await page.keyboard.press("Enter");
     else await page.getByRole("link", { name: new RegExp(title) }).click();
     await page
-      .getByRole("heading", { name: role === "buyer" ? "Halo, Nara!" : title })
+      .getByRole("heading", {
+        name:
+          role === "buyer"
+            ? "Halo, Nara!"
+            : role === "partner"
+              ? "Studio Perca"
+              : title,
+      })
       .waitFor();
     await verifyLayout(role);
     await page
       .getByRole("link", {
         name:
-          role === "buyer"
+          role !== "admin"
             ? "ReWear.id, kembali ke pilihan peran"
             : "Kembali ke pilihan peran",
         exact: true,
@@ -90,9 +97,12 @@ try {
     .getByRole("navigation", { name: "Ganti peran demo" })
     .getByRole("link", { name: "Fashion Maker" })
     .click();
-  await page.getByText("Studio Perca · Profil demo").waitFor();
+  await page.getByRole("heading", { name: "Studio Perca" }).waitFor();
   await page
-    .getByRole("link", { name: "Kembali ke pilihan peran", exact: true })
+    .getByRole("link", {
+      name: "ReWear.id, kembali ke pilihan peran",
+      exact: true,
+    })
     .click();
   await page.getByText("Terakhir dibuka · Fashion Maker").waitFor();
   const button = (name) => page.getByRole("button", { name, exact: true });
@@ -108,7 +118,7 @@ try {
   await page.evaluate(() => localStorage.setItem("unrelated", "keep"));
   await button("Reset").click();
   await button("Reset demo").click();
-  await page.getByText("Pilihan peran sudah dihapus.").waitFor();
+  await page.getByText("Data demo telah dipulihkan.").waitFor();
   assert.equal(
     await page.evaluate(() => localStorage.getItem("unrelated")),
     "keep",

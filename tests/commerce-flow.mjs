@@ -10,6 +10,9 @@ try {
   });
   const page = await context.newPage();
   const errors = [];
+  page.on("response", (r) => {
+    if (r.status() >= 400) errors.push(r.url());
+  });
   page.on("pageerror", (err) => errors.push(err.message));
   page.on("console", (msg) => {
     if (msg.type() === "error") errors.push(msg.text());
@@ -70,8 +73,8 @@ try {
   await tap("Rok Perca Laras", "Pesan dengan penjahit ini");
   await see("Pertahankan kancing");
   await inspect("checkout");
-  await visit("Tambahkan ukuran (opsional)");
-  await page.getByLabel(/Lingkar dada/).fill("92");
+  await visit("Perbarui ukuran");
+  await page.getByLabel(/Lingkar pinggang/).clear();
   await tap("Simpan profil");
   await page.getByRole("main").getByRole("alert").waitFor();
   await page.getByLabel(/Lingkar pinggang/).fill("74");
@@ -149,15 +152,15 @@ try {
   await see("Jahitan rapi");
   assert.equal(await button("Simpan ulasan").count(), 0);
   await visit(/50 Eco-Points/);
-  await see("50 poin");
+  await see("200 poin");
   await visit("Lihat pesanan");
   await tap("Selesai");
-  assert.equal(await page.locator(".order-row").count(), 1);
-  await visit(/Jaket Crop Kawung/);
+  assert.equal(await page.locator(".order-row").count(), 4);
+  await page.locator(".order-row").first().click();
   await visit("Bantuan pesanan ini");
   await page.getByLabel("Jelaskan kendalamu").fill("Cara merawat batik?");
   await tap("Simpan tiket demo");
-  await page.getByText(/Tiket #.*tersimpan/).waitFor();
+  await see("Tiket tersimpan");
   await visit("Notifikasi");
   await tap("Tandai semua dibaca");
   await page.locator(".unread").first().waitFor({ state: "hidden" });
@@ -166,7 +169,12 @@ try {
   assert.ok(await button("Tandai semua dibaca").isDisabled());
   await visit("Profil");
   await visit(/Kredit AI & paket/);
-  await tap("Upgrade ke ReWear Plus", "Ubah paket");
+  await tap(
+    "Kembali ke paket gratis",
+    "Ubah paket",
+    "Upgrade ke ReWear Plus",
+    "Ubah paket",
+  );
   await see("20 kredit AI");
   await visit("Beranda");
   await visit("Cari penjahit");
@@ -177,15 +185,15 @@ try {
   await tap("Bayar · Rp62.000", "Bayar simulasi");
   await visit("Semua pesanan");
   await tap("Berjalan");
-  assert.equal(await page.locator(".order-row").count(), 1);
+  assert.equal(await page.locator(".order-row").count(), 8);
   await visit("Profil");
   await visit(/Eco-Points/);
-  await see("0 poin");
+  await see("150 poin");
   // Start a fresh session from the marketplace, including a detour via premium templates.
   await visit("Profil");
   await visit("Kembali ke pilihan peran");
   await tap("Reset", "Reset demo");
-  await see("Pilihan peran sudah dihapus.");
+  await see("Data demo telah dipulihkan.");
   await visit(/Buyer/);
   await visit("Cari penjahit");
   await visit(/Rajut Maya/);

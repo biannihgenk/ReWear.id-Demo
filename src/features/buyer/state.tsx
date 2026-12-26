@@ -7,8 +7,9 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import { buyerTransaction } from "@/data/buyer-repository";
-import { initialBuyer, type Buyer } from "@/domain/buyer";
+import { buyerTransaction, syncChannel } from "@/data/buyer-repository";
+import { ecosystem } from "@/data/ecosystem";
+import { type Buyer } from "@/domain/buyer";
 
 type Edit = (state: Buyer) => Buyer;
 type Store = {
@@ -44,13 +45,19 @@ export function BuyerProvider({
         .catch(() => {
           if (!active) return;
           setTemporary(true);
-          fallback.current = initialBuyer();
+          fallback.current = ecosystem(undefined, Date.now())!;
           setState(fallback.current);
         });
     }
     refresh();
+    const channel =
+      typeof BroadcastChannel === "undefined"
+        ? null
+        : new BroadcastChannel(syncChannel);
+    channel?.addEventListener("message", refresh);
     window.addEventListener("focus", refresh);
     return () => {
+      channel?.close();
       active = false;
       window.removeEventListener("focus", refresh);
     };
@@ -77,7 +84,7 @@ export function BuyerProvider({
         fallback.current = state;
       }
     }
-    const next = edit(fallback.current ?? initialBuyer());
+    const next = edit(fallback.current ?? ecosystem(undefined, Date.now())!);
     fallback.current = next;
     setState(next);
     return next;

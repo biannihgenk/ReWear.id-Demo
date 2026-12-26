@@ -9,10 +9,13 @@ try {
   });
   const page = await context.newPage();
   const errors = [];
+  page.on("response", (r) => {
+    if (r.status() >= 400) errors.push(r.url());
+  });
   page.setDefaultTimeout(10000);
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
-    if (m.type() === "error") errors.push(m.text());
+    if (m.type() === "error") errors.push(m.location().url + " " + m.text());
   });
   const by = (role, name) =>
     page.getByRole(role, { name, exact: typeof name === "string" });
@@ -44,29 +47,49 @@ try {
     }
     await page.setViewportSize({ width: 390, height: 844 });
   }
-  await page.goto("/partner");
-  await btn("Masuk portal mitra").waitFor();
-  await inspect("login");
-  await visit("Daftar jadi mitra");
-  await tap("Mulai kurasi demo");
-  await see("Tinjau standar kerja");
-  assert.ok(await btn("Masuk ke dasbor mitra").isDisabled());
-  await page.getByLabel(/Saya memahami/).check();
-  await page.getByLabel(/Tambahkan dua pesanan/).check();
-  await inspect("verify");
-  await tap("Masuk ke dasbor mitra");
+
+  await page.goto("/demo");
+  await page.locator('a[href="/partner"]').first().click();
   await see("Pesanan masuk");
   await inspect("dashboard");
   await visit("Pesanan");
-  await tap("Masuk");
-  await inspect("incoming");
-  await page.getByLabel("Cari pesanan").fill("xyz");
+  const search = page.getByLabel("Cari pesanan");
+  await search.fill("xyz");
   await see("Tidak ada pesanan yang cocok.");
-  await page.getByLabel("Cari pesanan").clear();
-  await visit(/Jaket Crop Kawung/);
+  await search.fill("RW-106");
+  await page.locator(".p-row").click();
+  for (const action of [
+    "Mulai mengemas",
+    "Tandai siap diserahkan",
+    "Konfirmasi penyerahan",
+  ])
+    await tap(action, "Simpan status");
+  await visit("Lanjut sebagai Buyer demo");
+  await tap("Konfirmasi penerimaan", "Selesaikan pesanan");
+  await see("Pesanan selesai");
+  await visit("Profil");
+  await visit("Fashion Maker");
+  await see("Rp552.000");
+  await visit("Buyer");
+  await visit("Mulai Studio AI");
+  await tap("Jaket denim", /Jaket Crop Kawung/, /Buat konsep/);
+  await visit("Lihat penjahit lokal");
+  const recommended = page.locator(".maker-row").first();
+  await recommended.getByText("Studio Perca").waitFor();
+  await recommended.click();
+  await tap("Pesan dengan penjahit ini", /Bayar ·/, "Bayar simulasi");
+  await visit("Lacak pesanan");
+  await see("Pembayaran diterima");
+  const id = new URL(page.url()).searchParams.get("id");
+  assert.ok(id);
+  await visit("Lanjut di Studio Perca");
   await see("Detail pesanan");
-  const detail = page.url();
-  const id = new URL(detail).searchParams.get("id");
+  assert.equal(new URL(page.url()).searchParams.get("id"), id);
+  await visit("Beranda");
+  await page
+    .locator(".p-row")
+    .filter({ hasText: id.slice(0, 8).toUpperCase() })
+    .click();
   await see("Rp58.500");
   await inspect("detail");
   await tap(
@@ -110,13 +133,13 @@ try {
   await tap("Minta revisi");
   await page.getByLabel("Apa yang perlu diubah?").fill("Tambahkan lapisan.");
   await tap("Kirim revisi");
-  await visit("Buka sebagai mitra demo");
+  await visit("Lanjut di Studio Perca");
   await visit("Buka Pre-Cutting Check");
   await see("Revisi pelanggan · Tambahkan lapisan.");
   await check("Kain kuat, pola aman", "Lapisan sudah ditambah.");
   await visit("Lanjut sebagai Buyer demo");
   await tap("Setujui pola", "Setujui pemotongan");
-  await visit("Buka sebagai mitra demo");
+  await visit("Lanjut di Studio Perca");
   for (const label of [
     "Mulai pemotongan",
     "Mulai menjahit",
@@ -128,56 +151,48 @@ try {
   await visit("Lanjut sebagai Buyer demo");
   await tap("Konfirmasi penerimaan", "Selesaikan pesanan");
   await see("Pesanan selesai");
-  await page.goto(detail);
-  await see("Pesanan selesai");
+
+  await tap("5 bintang");
+  await page.getByLabel("Ulasan penjahit").fill("Rapi sampai ke lapisan dalam");
+  await tap("Simpan ulasan");
+  await see("Ulasanmu · 5/5");
+  await visit("Profil");
+  await visit("Fashion Maker");
   await visit("Dompet");
-  await see("Upah selesai · Simulasi");
-  assert.equal(await page.locator(".p-cover h2").innerText(), "Rp58.500");
+  await see("Rp610.500");
   await inspect("wallet");
+  await visit("Profil mitra");
+  await inspect("profile");
+  await visit("Ulasan pelanggan");
+  await see("Rapi sampai ke lapisan dalam");
+  await page.getByText("Balas ulasan").first().click();
+  await page.getByLabel("Balasan").first().fill("Terima kasih, Nara!");
+  await btn("Kirim balasan").first().click();
+  await see("Balasan mitra · Terima kasih, Nara!");
+  await inspect("reviews");
   await visit("Pesanan");
   await tap("Dikerjakan");
-  await visit(/Tote Denim Boro/);
+  await page.locator(".p-row").filter({ hasText: "RW-107" }).click();
   await tap("Konfirmasi kain diterima", "Simpan status");
   await see("Hasil pemeriksaan");
   await check("Ajukan pembatalan escrow", "Bahan terlalu tipis.");
   await visit("Lanjut sebagai Buyer demo");
   await tap("Setujui batal", "Batalkan pesanan");
   await see("Pesanan dibatalkan");
-  await page.goto("/partner");
-  await see("Tertahan · Rp0");
-  await visit("Profil mitra");
-  await btn("Keluar / ganti mitra").waitFor();
-  await inspect("profile");
-  await tap("Keluar / ganti mitra");
-  await page.getByLabel("Pilih profil demo").selectOption("sari");
-  await tap("Masuk portal mitra", "Masuk ke dasbor mitra");
-  await see("Meja kerja masih kosong");
-  await inspect("empty");
-  await page.goto(detail);
-  await see("Pesanan tidak tersedia untuk Jahit Bu Sari.");
-  await page.goto("/buyer");
-  await visit("Mulai Studio AI");
-  await tap("Jaket denim", /Jaket Crop Kawung/, /Buat konsep/);
-  await visit("Lihat penjahit lokal");
-  await visit(/Jahit Bu Sari/);
-  await tap("Pesan dengan penjahit ini", /Bayar ·/, "Bayar simulasi");
-  await visit("Lacak pesanan");
-  await see("Pembayaran diterima");
-  const buyer = page.url();
-  await page.goto("/partner");
-  await visit(/Jaket Crop Kawung/);
-  await see("Detail pesanan");
-  assert.equal(
-    new URL(page.url()).searchParams.get("id"),
-    new URL(buyer).searchParams.get("id"),
-  );
+
+  await visit("Profil");
+  await visit("Fashion Maker");
+  await page.locator(".p-row").filter({ hasText: "RW-104" }).click();
   await tap("Tolak");
   await inspect("reject");
   assert.ok(await btn("Tolak pesanan").isDisabled());
   await page.getByLabel("Alasan penolakan").fill("Kapasitas penuh.");
   await tap("Tolak pesanan");
   await see("Pesanan ditolak");
-  await page.goto(buyer);
+  await visit("Profil mitra");
+  await visit("Lihat di Buyer");
+  await see("Balasan mitra · Terima kasih, Nara!");
+  await page.goto("/buyer?view=order&id=demo0104");
   await see("Pesanan ditolak");
   assert.deepEqual(errors, []);
   console.log("Partner, shared approval, production, refund and ownership OK");

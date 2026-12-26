@@ -2,6 +2,9 @@
 export const businessRules = {
   sewingCommissionPercent: 10,
   measurementToleranceCm: 2,
+  promotionPrice: 25000,
+  promotionDays: 7,
+  warrantyHours: 48,
   courierFee: 15000,
   materials: {
     Batik: 12000,

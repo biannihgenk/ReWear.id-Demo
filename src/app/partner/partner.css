@@ -12,9 +12,6 @@
 .buyer.portal .dock a[aria-current] span {
   background: var(--color-mint);
 }
-.portal:has(.p-access) {
-  --dock-height: env(safe-area-inset-bottom, 0rem);
-}
 .portal .buyer-head > .p-tag {
   margin-right: auto;
 }
@@ -48,35 +45,6 @@
   background: var(--color-sand);
   color: var(--color-error);
 }
-.p-login {
-  display: grid;
-  gap: 0.85rem;
-}
-.p-duo {
-  display: grid;
-  grid-template-columns: 2.2fr 1fr;
-  height: clamp(12rem, 31dvh, 18rem);
-  gap: 0.36rem;
-  overflow: hidden;
-  border-radius: var(--radius-panel);
-}
-.p-duo > div {
-  display: grid;
-  gap: 0.36rem;
-  grid-template-rows: 1fr 1fr;
-  min-height: 0;
-}
-.p-duo img {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
-}
-.portal .p-login h1 {
-  font-size: clamp(1.85rem, 8.6vw, 2.6rem);
-  line-height: 1.13;
-  margin: 0.35rem 0 0.6rem;
-}
 .p-eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.15em;
@@ -84,21 +52,13 @@
   font-size: 0.72rem;
   font-weight: 800;
 }
-.p-login p,
 .p-tech p {
   line-height: 1.55;
   font-size: 0.95rem;
   color: var(--color-muted);
 }
-.portal .p-login .field,
 .portal .purchase .field {
   margin-top: 0;
-}
-.p-login .micro {
-  margin-top: -0.55rem;
-}
-.p-login a:last-child {
-  margin-top: -0.65rem;
 }
 .portal
   :is(
@@ -425,9 +385,6 @@
   .portal .purchase .p-actions > button {
     font-size: 0.84rem;
   }
-  .portal .p-login h1 {
-    font-size: 1.9rem;
-  }
 }
 @media print {
   .portal :is(.dock, .buyer-head, .purchase, .feedback, button) {
@@ -480,9 +437,6 @@
 }
 .portal .p-row-bottom strong {
   flex: none;
-}
-.portal .p-login .field select {
-  font-weight: 700;
 }
 .portal .p-tech .p-meta button {
   min-width: var(--touch);

@@ -1,7 +1,8 @@
-import { closed } from "@/domain/commerce";
+import { useStudio } from "../business/shared";
+import { closed, buyerOrders } from "@/domain/commerce";
 import Link from "next/link";
 import { recommend } from "@/domain/buyer";
-import { designById, looks, makers } from "@/data/catalog";
+import { designById, looks } from "@/data/catalog";
 import { MakerRow } from "../commerce/market";
 import { OrderRow } from "../commerce/common";
 import { useBuyer } from "./state";
@@ -17,7 +18,10 @@ import {
 
 export function Home() {
   const { state } = useBuyer();
-  const active = state.commerce.orders.find((o) => !closed(o));
+  const studio = useStudio();
+  const mine = buyerOrders(state.commerce);
+  const active =
+    mine.find((o) => o.status === "inspection") ?? mine.find((o) => !closed(o));
   const latest = state.history[0];
   return (
     <>
@@ -86,7 +90,7 @@ export function Home() {
       </section>
       <section>
         <Heading to={route("makers")}>Penjahit pilihan</Heading>
-        <MakerRow maker={makers[0]!} />
+        <MakerRow maker={studio} />
       </section>
     </>
   );
