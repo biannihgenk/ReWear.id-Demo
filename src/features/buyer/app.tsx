@@ -9,6 +9,7 @@ import { Marketplace } from "../commerce/market";
 import { Orders, Tracking } from "../commerce/orders";
 import { CheckoutPage } from "../commerce/checkout";
 import { Settings, Help, Rewards } from "../commerce/account";
+import { currentPlan, paused } from "@/domain/platform";
 import { notices } from "@/domain/notices";
 import { Inbox } from "../business/inbox";
 import { Home } from "./home";
@@ -197,11 +198,17 @@ function Shell() {
                 route("credits") +
                 (view === "studio" ? "&from=studio" + makerParam : "")
               }
-              aria-label={state.credits + " kredit AI"}
+              aria-label={
+                currentPlan(state.commerce) === "ultra"
+                  ? "Paket Ultra"
+                  : state.credits + " kredit AI"
+              }
             >
               <span>
                 <Sparkle size={16} weight="fill" aria-hidden />
-                {state.credits} kredit
+                {currentPlan(state.commerce) === "ultra"
+                  ? "Ultra"
+                  : state.credits + " kredit"}
               </span>
             </Link>
           )}
@@ -228,7 +235,20 @@ function Shell() {
         </div>
       </header>
       <main key={view + id}>
-        <Content view={view} id={id} />
+        {paused(state.commerce) && (
+          <p className="hint" role="status">
+            Akun dijeda. Studio dan pembelian baru dinonaktifkan. Pesanan
+            berjalan tetap bisa diselesaikan.
+          </p>
+        )}
+        {paused(state.commerce) &&
+        ["checkout", "studio", "credits"].includes(view) ? (
+          <Link className="action" href={route("help")}>
+            Buka pusat bantuan
+          </Link>
+        ) : (
+          <Content view={view} id={id} />
+        )}
       </main>
       <nav aria-label="Navigasi Buyer" className="dock">
         {tabs.map(([key, label, Icon]) => (

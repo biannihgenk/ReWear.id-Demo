@@ -1,3 +1,4 @@
+import { curationLabels, platform } from "@/domain/platform";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -30,7 +31,7 @@ export function Profile() {
       <div className="profile-info">
         <span className="meta">
           <SealCheck weight="fill" />
-          Mitra terkurasi · Demo
+          {curationLabels[platform(c).curation[maker.id]!]} · Demo
         </span>
         <h2>{p.name}</h2>
         <p>
@@ -49,9 +50,11 @@ export function Profile() {
         <span>
           Terima pesanan baru
           <small>
-            {p.available
-              ? "Tersedia di marketplace"
-              : "Dijeda · Pesanan aktif tetap berjalan"}
+            {platform(c).curation[maker.id] !== "verified"
+              ? "Menunggu verifikasi"
+              : p.available
+                ? "Tersedia di marketplace"
+                : "Dijeda · Pesanan aktif tetap berjalan"}
           </small>
         </span>
         <input
@@ -82,6 +85,7 @@ export function Profile() {
       <Jump to={path("guide")} label="Bantuan & panduan kerja" />
       <div className="list">
         <Link href="/buyer">Buka Buyer</Link>
+        <Link href="/admin">Buka Administrator</Link>
         <Link href="/demo">Kembali ke pilihan peran</Link>
       </div>
     </>

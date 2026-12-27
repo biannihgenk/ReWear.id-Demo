@@ -1,3 +1,4 @@
+import { verified } from "@/domain/platform";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -80,7 +81,14 @@ function Payment({ promo = false }: { promo?: boolean }) {
           promo ? "Gunakan saldo untuk promosi?" : "Tarik ke rekening demo?"
         }
         confirm={promo ? "Bayar promosi" : "Konfirmasi penarikan"}
-        disabled={!valid || busy || (promo && !b.profile.available)}
+        disabled={
+          !valid ||
+          busy ||
+          (promo &&
+            (c.platform?.hidden.includes(primaryMaker) ||
+              !b.profile.available ||
+              !verified(c, primaryMaker)))
+        }
         onConfirm={pay}
       >
         <p>
@@ -259,7 +267,13 @@ export function Growth() {
         <Art id="campaign" />
         <div>
           <small>Promosi marketplace</small>
-          <h2>{maker.sponsor ? "Sponsor aktif" : "Tampilkan karyamu"}</h2>
+          <h2>
+            {maker.sponsor
+              ? "Sponsor aktif"
+              : promotionEnd(b) > now
+                ? "Promosi dijeda"
+                : "Tampilkan karyamu"}
+          </h2>
           {maker.sponsor && <p>Hingga {dateLabel(promotionEnd(b))}</p>}
         </div>
       </div>
@@ -281,9 +295,13 @@ export function Growth() {
       </p>
       <p className="hint">
         Saldo demo {rupiah(w.available)} ·{" "}
-        {b.profile.available
-          ? "Simulasi tanpa biaya nyata"
-          : "Aktifkan penerimaan pesanan dahulu."}
+        {c.platform?.hidden.includes(primaryMaker)
+          ? "Penempatan dijeda oleh Admin."
+          : !verified(c, primaryMaker)
+            ? "Menunggu verifikasi mitra."
+            : b.profile.available
+              ? "Simulasi tanpa biaya nyata"
+              : "Aktifkan penerimaan pesanan dahulu."}
       </p>
       <Payment promo />
       <Jump to={route("makers")} label="Pratinjau marketplace Buyer" />

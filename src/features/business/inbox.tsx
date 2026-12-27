@@ -35,19 +35,27 @@ export function Inbox({ partner = false }: { partner?: boolean }) {
           className="message"
           onClick={async () => {
             await mark([e.key]);
-            const href = partner
-              ? e.transaction
-                ? path("transaction", e.transaction)
-                : e.ticket
-                  ? path("tickets", e.ticket)
-                  : e.review
-                    ? path("reviews")
-                    : path("order", e.orderId)
-              : route(e.ticket ? "help" : "order", e.orderId);
+            const href =
+              !e.orderId && !e.transaction && !e.ticket
+                ? partner
+                  ? path("profile")
+                  : route("profile")
+                : partner
+                  ? e.transaction
+                    ? path("transaction", e.transaction)
+                    : e.ticket
+                      ? path("tickets", e.ticket)
+                      : e.review
+                        ? path("reviews")
+                        : path("order", e.orderId)
+                  : route(e.ticket ? "help" : "order", e.orderId);
             router.push(href);
           }}
         >
-          <Art id={e.image} />
+          <Art
+            id={e.image}
+            snapshot={c.orders.find((o) => o.id === e.orderId)?.concept}
+          />
           <span>
             {!read.includes(e.key) && <small className="unread">Baru · </small>}
             <strong>{e.title}</strong>

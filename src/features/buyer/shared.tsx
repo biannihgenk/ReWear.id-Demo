@@ -19,11 +19,22 @@ export function Art({
   id,
   alt = "",
   wide = false,
+  snapshot,
+  template = false,
 }: {
   id: string;
   alt?: string;
   wide?: boolean;
+  template?: boolean;
+  snapshot?: import("@/domain/buyer").Concept;
 }) {
+  const { state } = useBuyer();
+  const photo = snapshot
+    ? snapshot.spec?.preview
+    : template &&
+      state.commerce.platform?.templates.find((t) => t.id === id)?.preview;
+  if (photo && photo.source instanceof Blob)
+    return <LocalPhoto blob={photo.source} name={alt} />;
   return (
     <Image
       src={`/buyer/${id}.webp`}
@@ -122,7 +133,7 @@ export function DesignCard({
     <article className="design-card">
       <Link href={route("detail", item.id) + back + makerParam}>
         <div className="photo">
-          <Art id={(look ? "look-" : "") + item.id} />
+          <Art template id={(look ? "look-" : "") + item.id} />
         </div>
         <h3>{item.title}</h3>
         <div className="meta">

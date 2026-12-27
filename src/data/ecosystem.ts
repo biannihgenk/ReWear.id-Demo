@@ -261,7 +261,11 @@ function example(base: Commerce, index: number, now: number): Order {
       })
     : order;
 }
-export function ecosystem(raw: unknown, now: number): Buyer | null {
+import { initializePlatform } from "./platform-seed.ts";
+export function ecosystem(raw: unknown, now: number) {
+  return initializePlatform(restoreBusiness(raw, now), now);
+}
+function restoreBusiness(raw: unknown, now: number): Buyer | null {
   const existing = restoreBuyer(raw);
   if (!existing) return null;
   if (existing.commerce.business !== undefined)

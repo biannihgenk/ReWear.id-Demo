@@ -90,7 +90,15 @@ export const catalog = [
       "Tutup bagian sweater yang bernoda dengan perca bersulam daun. Jahit tepi panel menggunakan benang kontras.",
   },
 ] as const;
-export type Design = (typeof catalog)[number];
+export type Design = {
+  id: string;
+  title: string;
+  category: string;
+  price: number;
+  style: string;
+  material: string;
+  detail: string;
+};
 export const designById = (id: string) =>
   catalog.find((item) => item.id === id);
 export const looks = ["ikat", "boro", "sage", "skirt"];

@@ -30,3 +30,7 @@ Portal memakai snapshot IndexedDB dan transisi yang sama dengan Buyer. Tidak ada
 ## Phase 04B
 
 Satu snapshot IndexedDB menyimpan aktivitas Nara dan Studio Perca. Migrasi menambahkan data contoh sekali dengan penanda versi di `commerce.business`. Pembaruan menggunakan transaksi baca-tulis, BroadcastChannel dan pemuatan ulang saat tab mendapat fokus. `commerceTransaction` tersedia untuk integrasi Admin berikutnya. Peran demo tanpa autentikasi hanya untuk simulasi lokal.
+
+## Phase 05 · Paket demo
+
+Free memiliki 5 kredit. Premium meneruskan hak Plus dengan 20 kredit dan Ultra tidak membatasi penggunaan. Nominal aktivasi Rp25.000 dan Rp50.000 adalah asumsi simulasi dalam `src/config/business.ts`. Tidak ada tagihan otomatis. Aktivasi dan penjualan awal merupakan data fiktif. Pergantian peran bukan autentikasi.

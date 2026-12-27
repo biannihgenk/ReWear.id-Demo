@@ -1,7 +1,8 @@
+import { conceptInfo } from "@/domain/platform";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/controls";
-import { designById, rupiah } from "@/data/catalog";
+import { rupiah } from "@/data/catalog";
 import {
   closed,
   buyerOrders,
@@ -63,10 +64,10 @@ export function Orders() {
                 className="resume"
                 href={route("checkout", d.id)}
               >
-                <Art id={design.design} />
+                <Art snapshot={design} id={design.design} />
                 <span>
                   <strong>Lanjutkan pembayaran</strong>
-                  {makerName(c, d.makerId)} · {designById(design.design)?.title}
+                  {makerName(c, d.makerId)} · {conceptInfo(design)?.title}
                 </span>
               </Link>
             )
@@ -162,7 +163,7 @@ function Actions({ order }: { order: Order }) {
           <h3>Alasan pembatalan</h3>
         ) : (
           <h3>
-            {designById(order.concept.design)?.title} · Pola{" "}
+            {conceptInfo(order.concept)?.title} · Pola{" "}
             {order.events.filter((e) => e.status === "inspection").length}
           </h3>
         )}
@@ -389,15 +390,16 @@ export function Tracking({ id }: { id: string }) {
           </small>
           <h2 aria-live="polite">{labels[o.status]}</h2>
         </div>
-        <Save id={o.concept.id} title={designById(o.concept.design)!.title} />
+        <Save id={o.concept.id} title={conceptInfo(o.concept).title} />
       </div>
       {done || o.status === "inspection" ? (
         <GarmentPair concept={o.concept} final={done} />
       ) : (
         <div className="status-photo">
           <Art
+            snapshot={o.concept}
             id={o.concept.design}
-            alt={designById(o.concept.design)?.title}
+            alt={conceptInfo(o.concept)?.title}
           />
           {image && <Art id={image} />}
         </div>

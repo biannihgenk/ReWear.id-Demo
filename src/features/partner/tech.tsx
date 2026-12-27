@@ -1,7 +1,8 @@
+import { conceptInfo } from "@/domain/platform";
 import Link from "next/link";
 import { PrinterIcon } from "@phosphor-icons/react/dist/csr/Printer";
 import { businessRules } from "@/config/business";
-import { designById } from "@/data/catalog";
+
 import type { Order } from "@/domain/commerce";
 import { Heading, Art } from "../buyer/shared";
 import { orderNumber } from "../commerce/common";
@@ -14,7 +15,7 @@ const shapes = {
   skirt: "M110 42 H210 L253 194 H67 Z",
 };
 function draft(o: Order) {
-  const item = designById(o.concept.design)!;
+  const item = conceptInfo(o.concept);
   const size = o.measurements;
   const chest = size?.chest ?? 92;
   const short =
@@ -48,7 +49,7 @@ function draft(o: Order) {
     sample: !size,
   };
 }
-function Pattern({ order }: { order: Order }) {
+export function Pattern({ order }: { order: Order }) {
   const { kind, width, length, values, sample } = draft(order);
   const dimensions = { "Lebar datar": width, Panjang: length, ...values };
   return (
@@ -163,7 +164,7 @@ export function TechPack({ order: o }: { order: Order }) {
           <small>Referensi material tambahan</small>
         </div>
       </div>
-      <p>{designById(o.concept.design)?.detail}</p>
+      <p>{conceptInfo(o.concept)?.detail}</p>
       <p>
         {[...o.concept.changes, o.concept.note, o.note]
           .filter(Boolean)

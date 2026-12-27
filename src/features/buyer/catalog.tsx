@@ -1,8 +1,10 @@
+import { conceptInfo } from "@/domain/platform";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, useEffect } from "react";
 import { Button } from "@/components/ui/controls";
-import { catalog, designById, looks, rupiah } from "@/data/catalog";
+import { visible, buyTemplate } from "@/domain/platform";
+import { catalog, looks, rupiah } from "@/data/catalog";
 import { hasAccess, selectTemplate } from "@/domain/buyer";
 import {
   Art,
@@ -38,7 +40,9 @@ export function Catalog() {
       window.history.replaceState(null, "", next);
   }, [category, mode, query, makerParam]);
   const editorial = mode === "Inspirasi gaya";
-  const items = catalog.filter((item) => {
+  const { state } = useBuyer();
+  const items = visible(state).filter((item) => {
+    if (!item.published) return false;
     if (
       (mode === "Gratis" && item.price) ||
       (mode === "Premium" && !item.price) ||
@@ -132,8 +136,8 @@ export function Catalog() {
 }
 export function Detail({ id }: { id: string }) {
   const makerParam = useMakerParam();
-  const item = designById(id);
   const { state, update, notify } = useBuyer();
+  const item = visible(state).find((t) => t.id === id);
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   if (!item)
@@ -153,7 +157,7 @@ export function Detail({ id }: { id: string }) {
   return (
     <>
       <div className={look ? "gallery paired" : "gallery"}>
-        <Art id={item.id} alt={item.title} />
+        <Art template id={item.id} alt={item.title} />
         {look && (
           <Art id={"look-" + item.id} alt={"Inspirasi gaya " + item.title} />
         )}
@@ -195,12 +199,15 @@ export function Detail({ id }: { id: string }) {
           <Button
             onClick={async () => {
               dialog.current?.close();
-              await update((s) => ({
-                ...s,
-                owned: [...new Set([...s.owned, item.id])],
-                saved: [...new Set([...s.saved, item.id])],
-              }));
-              notify("Template premium terbuka");
+              const key = crypto.randomUUID();
+              const result = await update((s) =>
+                buyTemplate(s, item, key, Date.now()),
+              );
+              notify(
+                result.owned.includes(item.id)
+                  ? "Template premium terbuka"
+                  : "Periksa harga atau status akun.",
+              );
             }}
           >
             Konfirmasi simulasi
@@ -209,8 +216,8 @@ export function Detail({ id }: { id: string }) {
       </dialog>
       <Heading to={route("discover")}>Coba juga</Heading>
       <div className="tiles">
-        {catalog
-          .filter((c) => c.id !== item.id)
+        {visible(state)
+          .filter((c) => c.published && c.id !== item.id)
           .sort(
             (a, b) =>
               Number(b.category === item.category) -
@@ -228,7 +235,7 @@ export function Library({ history }: { history: boolean }) {
   const { state } = useBuyer();
   const [mode, setMode] = useState("Semua");
   const items = state.saved
-    .map((key) => designById(key))
+    .map((key) => visible(state).find((t) => t.id === key))
     .filter(
       (item) =>
         !!item && (mode === "Semua" || (mode === "Premium" && !!item.price)),
@@ -259,12 +266,12 @@ export function Library({ history }: { history: boolean }) {
       </Heading>
       <div className="design-grid">
         {concepts.map((c) => {
-          const design = designById(c.design)!;
+          const design = conceptInfo(c);
           return (
             <article className="design-card" key={c.id}>
               <Link href={route("result", c.id)}>
                 <div className="photo">
-                  <Art id={design.id} />
+                  <Art id={design.id} snapshot={c} />
                 </div>
                 <h3>{design.title}</h3>
                 <div className="meta">

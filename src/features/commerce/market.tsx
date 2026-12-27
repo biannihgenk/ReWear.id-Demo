@@ -1,3 +1,4 @@
+import { verified, paused, platform, conceptInfo } from "@/domain/platform";
 import { Gallery, useStudio } from "../business/shared";
 import { Reviews } from "../business/reputation";
 import { business, promotionEnd } from "@/domain/business";
@@ -97,7 +98,21 @@ export function Marketplace({ id }: { id: string }) {
     window.history.replaceState(null, "", "?" + next.toString());
   }
   const studio = useStudio();
-  const directory = makers.map((m) => (m.id === studio.id ? studio : m));
+  const [now] = useState(() => Date.now());
+  const { secondaryPromo, hidden } = platform(c);
+  const directory = makers
+    .filter((m) => verified(c, m.id))
+    .map((m) =>
+      m.id === studio.id
+        ? studio
+        : {
+            ...m,
+            sponsor:
+              m.id === secondaryPromo.maker &&
+              secondaryPromo.until > now &&
+              !hidden.includes(m.id),
+          },
+    );
   const items = directory
     .filter(
       (m) =>
@@ -130,14 +145,23 @@ export function Marketplace({ id }: { id: string }) {
       );
     });
   const maker = directory.find((m) => m.id === id);
+  if (id && !maker)
+    return (
+      <div className="empty">
+        Mitra belum terverifikasi.
+        <Link className="action" href={route("makers")}>
+          Cari mitra lain
+        </Link>
+      </div>
+    );
   if (maker) return <MakerProfile maker={maker} selected={design} />;
   return (
     <>
       {design ? (
         <Link className="resume" href={route("result", design.id)}>
-          <Art id={design.design} />
+          <Art snapshot={design} id={design.design} />
           <span>
-            Mitra untuk<strong>{designById(design.design)?.title}</strong>
+            Mitra untuk<strong>{conceptInfo(design)?.title}</strong>
             {design.material} · {design.style}
           </span>
           <CaretRight aria-hidden />
@@ -374,7 +398,7 @@ function MakerProfile({
       )}
       {design ? (
         <div className="design-select">
-          <Art id={design.design} />
+          <Art snapshot={design} id={design.design} />
           <select
             aria-label="Pilih hasil Studio"
             value={design.id}
@@ -382,7 +406,7 @@ function MakerProfile({
           >
             {state.history.map((item, i) => (
               <option key={item.id} value={item.id}>
-                {designById(item.design)?.title} · #{state.history.length - i}
+                {conceptInfo(item)?.title} · #{state.history.length - i}
               </option>
             ))}
           </select>
@@ -394,7 +418,9 @@ function MakerProfile({
       )}
       <Heading>Ulasan pelanggan</Heading>
       <Reviews makerId={maker.id} />
-      {!available(c, maker.id) ? (
+      {paused(c) ? (
+        <p className="hint">Akun dijeda</p>
+      ) : !available(c, maker.id) ? (
         <div className="purchase">
           <Link
             className="action"
@@ -407,7 +433,7 @@ function MakerProfile({
         <div className="purchase">
           {design && (
             <small>
-              {designById(design.design)?.title} · {design.material}
+              {conceptInfo(design)?.title} · {design.material}
             </small>
           )}
           {design ? (

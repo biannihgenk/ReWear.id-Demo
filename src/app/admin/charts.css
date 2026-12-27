@@ -1,0 +1,192 @@
+.adm-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 1.3rem 0;
+  margin-bottom: var(--gap);
+}
+.adm-kpis a {
+  padding-inline: var(--pad);
+  position: relative;
+  min-width: 0 !important;
+}
+.adm-kpis a + a {
+  border-left: var(--border);
+}
+.adm-kpis a:hover strong {
+  color: var(--color-secondary);
+}
+.adm-kpis span,
+.adm-kpis a div,
+.adm-key {
+  display: flex;
+  align-items: center;
+  gap: 0.56rem;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  font-weight: 660;
+}
+.adm-kpis i {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  aspect-ratio: 1;
+  border-radius: 0.66rem;
+  background: var(--color-mint);
+  color: var(--color-primary);
+}
+.adm-kpis a:nth-child(2) i {
+  background: #fff1ce;
+  color: #885808;
+}
+.adm-kpis a:nth-child(4) i {
+  background: #e9eff8;
+  color: #445e89;
+}
+.adm-kpis span > svg {
+  margin-left: auto;
+  font-size: 1rem !important;
+  color: #657b73;
+}
+.adm-kpis strong {
+  display: block;
+  font-size: clamp(1.27rem, 1.92vw, 2.08rem);
+  line-height: 1.26;
+  letter-spacing: -0.048em;
+  margin: 0.7rem 0 0.3rem;
+  font-weight: 820;
+}
+.adm-kpis a div {
+  justify-content: space-between;
+}
+.adm-kpis div svg {
+  width: 34%;
+  overflow: visible;
+}
+.adm-key {
+  margin-bottom: 1.95rem;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+.adm-key strong {
+  color: var(--color-ink);
+}
+.adm-plot {
+  position: relative;
+  margin: 0 1.4rem 2rem 3.65rem;
+  height: 12.5rem;
+}
+.adm-plot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.adm-plot > div {
+  position: absolute;
+  border-top: 1px dashed #dce6e1;
+  width: 100%;
+}
+.adm-plot > div small {
+  position: absolute;
+  right: calc(100% + 0.7rem);
+  transform: translateY(-55%);
+  white-space: nowrap;
+}
+.adm-plot > span {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform: translateX(-50%);
+  cursor: crosshair;
+}
+.adm-plot > span i {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--color-secondary);
+  border: 1.5px solid white;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 1rem;
+}
+.adm-plot > span[data-active="true"] i {
+  width: 0.85rem;
+  height: 0.85rem;
+  box-shadow: 0 0 0 5px #34866a21;
+}
+.adm-plot > span small {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.adm-split .adm-line:first-child {
+  margin-bottom: 0.2rem;
+}
+.adm-donut {
+  margin: 0 auto 0.45rem;
+  width: 9.75rem;
+  display: grid;
+  place-items: center;
+}
+.adm-donut > * {
+  grid-area: 1/1;
+  text-align: center;
+}
+.adm-donut svg {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.adm-donut strong {
+  display: block;
+  font-size: 1.03rem;
+  letter-spacing: -0.04em;
+}
+.adm-split a,
+.adm-attention a {
+  display: flex;
+  align-items: center;
+  gap: 0.33rem;
+  font-size: 0.81rem;
+  font-weight: 650;
+}
+.adm-split a {
+  margin: 0;
+}
+.adm-split a:hover,
+.adm-attention a:hover,
+.adm-entry:hover,
+.adm-scroll tbody tr:hover {
+  background: #f5f9f7;
+}
+.adm-split a strong,
+.adm-attention b {
+  margin-left: auto;
+}
+.adm-attention a {
+  gap: 0.7rem;
+  border-bottom: var(--border);
+  min-height: 3.6rem;
+}
+.adm-attention a > svg:first-child {
+  color: var(--color-secondary);
+}
+.adm-attention b {
+  padding: 0.2rem 0.6rem;
+  background: var(--color-honey);
+  color: var(--color-warning);
+  border-radius: 50%;
+}
+.adm-attention > small {
+  display: block;
+  margin-top: 1rem;
+}
+.admin .more,
+.admin td a,
+.admin dd a {
+  color: var(--color-secondary);
+  font-size: 0.82rem;
+  font-weight: 800;
+}

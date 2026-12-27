@@ -45,3 +45,7 @@ Semua transisi lain ditolak secara default. Status completed, rejected dan cance
 - Berikan poin hanya sekali pada pesanan memenuhi syarat. Pembalikan harus tercatat. Metode dampak, nilai dan kedaluwarsa poin masih terbuka. Hindari klaim penghematan tanpa metode terverifikasi.
 
 Tes tahap konektivitas harus mencakup jasa nol, batas nominal, satu rupiah, penyelesaian berulang, event di luar urutan, aktor salah, kegagalan AI dan promosi kedaluwarsa.
+
+## Phase 05 · Keuangan
+
+GMV menjumlahkan pembayaran pesanan pada periode terpilih (WIB). Pengembalian dicatat terpisah. Escrow platform mencakup pembayaran aktif, sementara escrow mitra hanya memuat hak bersih pekerjaan yang sudah diterima. Komisi 10% dihitung sekali dari jasa jahit saat selesai. Pendapatan lainnya berasal dari aktivasi paket AI, penjualan template dan promosi berbayar. Jeda atau publikasi ulang tidak membentuk transaksi baru. CSV mengikuti filter buku transaksi.

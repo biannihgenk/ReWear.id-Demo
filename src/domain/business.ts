@@ -1,3 +1,4 @@
+import { verified, validTime } from "./platform.ts";
 import { businessRules as rules } from "../config/business.ts";
 import { makerById, type Maker } from "../data/catalog.ts";
 import {
@@ -67,7 +68,10 @@ export function publicMaker(c: Commerce, at: number): Maker {
   return {
     ...makerById(primaryMaker)!,
     ...b.profile,
-    sponsor: promotionEnd(b) > at,
+    sponsor:
+      promotionEnd(b) > at &&
+      verified(c, primaryMaker) &&
+      !c.platform?.hidden.includes(primaryMaker),
   };
 }
 export function wallet(c: Commerce) {
@@ -85,6 +89,7 @@ export function charge(
 ) {
   const b = business(c);
   if (
+    !validTime(at) ||
     !id ||
     expectedCount !== b.charges.length ||
     b.charges.some((t) => t.id === id) ||
@@ -95,7 +100,10 @@ export function charge(
     return c;
   if (
     kind === "promotion" &&
-    (amount !== rules.promotionPrice || !b.profile.available)
+    (amount !== rules.promotionPrice ||
+      c.platform?.hidden.includes(primaryMaker) ||
+      !b.profile.available ||
+      !verified(c, primaryMaker))
   )
     return c;
   const entry: Charge = { id, kind, at, amount };
@@ -235,18 +243,27 @@ export function validBusiness(c: Commerce) {
         typeof t.id === "string" &&
         Number.isSafeInteger(t.amount) &&
         t.amount > 0 &&
-        Number.isFinite(t.at) &&
+        validTime(t.at) &&
         (t.kind === "withdraw"
           ? t.until === undefined
-          : t.kind === "promotion" &&
-            Number.isFinite(t.until) &&
-            t.until! > t.at),
+          : t.kind === "promotion" && validTime(t.until) && t.until! > t.at),
     ) &&
     new Set(b.charges.map((t) => t.id)).size === b.charges.length &&
     new Set(b.works.map((w) => w.id)).size === b.works.length &&
     c.tickets.every(
       (t) =>
+        validTime(t.at) &&
         (!t.evidence || photo(t.evidence)) &&
+        (t.responses === undefined ||
+          (Array.isArray(t.responses) &&
+            t.responses.every(
+              (r) =>
+                r &&
+                validTime(r.at) &&
+                typeof r.text === "string" &&
+                typeof r.request === "string" &&
+                ["Buyer", "Mitra"].includes(r.actor),
+            ))) &&
         (t.updates === undefined ||
           (Array.isArray(t.updates) &&
             t.updates.every(
@@ -254,10 +271,81 @@ export function validBusiness(c: Commerce) {
                 u &&
                 Object.hasOwn(ticketLabels, u.status) &&
                 typeof u.message === "string" &&
-                Number.isFinite(u.at),
+                validTime(u.at),
             ))),
     ) &&
     Number.isSafeInteger(wallet(c).available) &&
     wallet(c).available >= 0
   );
+}
+
+export function provideInformation(
+  c: Commerce,
+  ref: string,
+  request: string,
+  actor: "Buyer" | "Mitra",
+  text: string,
+  at: number,
+) {
+  const ticket = c.tickets.find((t) => t.id === ref);
+  const order = c.orders.find((o) => o.id === ticket?.orderId);
+  const question = c.platform?.audit.find(
+    (a) =>
+      a.entity === "quality" &&
+      a.ref === ref &&
+      a.action === "Informasi diminta",
+  );
+  if (
+    !ticket ||
+    !question ||
+    question.id !== request ||
+    !validTime(at) ||
+    !text.trim() ||
+    text.length > 500 ||
+    ["closed", "resolved"].includes(ticketStatus(ticket)) ||
+    (actor === "Mitra" && order?.makerId !== primaryMaker) ||
+    (order && order.buyerId !== primaryBuyer) ||
+    ticket.responses?.some((r) => r.actor === actor && r.request === request)
+  )
+    return c;
+  return {
+    ...c,
+    tickets: c.tickets.map((t) =>
+      t.id === ref
+        ? {
+            ...t,
+            responses: [
+              ...(t.responses ?? []),
+              { actor, request, text: text.trim(), at },
+            ],
+          }
+        : t,
+    ),
+  };
+}
+export function communications(c: Commerce, t: Ticket) {
+  const questions = (c.platform?.audit ?? []).filter(
+    (a) =>
+      a.entity === "quality" &&
+      a.ref === t.id &&
+      a.action === "Informasi diminta",
+  );
+  const timeline = [
+    ...questions.map((a) => ({
+      title: "Admin meminta informasi",
+      text: a.reason,
+      at: a.at,
+    })),
+    ...(t.responses ?? []).map((a) => ({
+      title: a.actor,
+      text: a.text,
+      at: a.at,
+    })),
+    ...(t.updates ?? []).map((u) => ({
+      title: ticketLabels[u.status],
+      text: u.message,
+      at: u.at,
+    })),
+  ].sort((a, b) => a.at - b.at);
+  return { timeline, latest: questions[0]?.id };
 }

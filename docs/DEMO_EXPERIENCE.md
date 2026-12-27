@@ -3,7 +3,7 @@
 ## Alur yang berfungsi
 
 1. Buka /demo tanpa akun. Pilih Buyer, Fashion Maker atau Administrator. Setiap pilihan menampilkan identitas fiktif dan peran.
-2. Buyer dapat mencoba pemesanan. Mitra dapat menangani pesanan. Halaman Admin masih berupa pratinjau. Peran tersimpan saat halaman dibuka termasuk lewat URL langsung.
+2. Buyer dapat mencoba pemesanan. Mitra dapat menangani pesanan. Admin Demo dapat memantau transaksi, membuka detail pesanan dan menindaklanjuti sengketa. Peran tersimpan saat halaman dibuka termasuk lewat URL langsung.
 3. Pakai Ganti peran untuk berpindah langsung, atau kembali ke gateway melalui logo. Periksa nama terakhir, muat ulang lalu buka peran lain. Data disimpan di browser dengan origin yang sama tanpa masa kedaluwarsa otomatis.
 4. Pilih Reset. Batal atau Escape menutup dialog. Reset menghapus perubahan dan memulihkan seluruh ekosistem demo di browser ini. Akses diblokir, data rusak dan kegagalan menyimpan menghasilkan pemberitahuan. Navigasi tetap bisa digunakan.
 
@@ -29,3 +29,7 @@ Tambahan 18 WebP lokal siap demo mencakup empat atelier, satu potret, enam pakai
 Di portal, validasi pesanan, periksa Tech-Pack, catat penerimaan dan periksa kain. Tunggu persetujuan pola terbaru. Setelah serah terima, Buyer mengonfirmasi penerimaan dan dapat menulis ulasan. Periksa saldo dan transaksi di Dompet, lalu kelola profil, portofolio, respons ulasan, tiket serta promosi. Semua operasi bersifat simulasi lokal.
 
 Sembilan WebP tambahan di `public/buyer` mencakup dua potret dan dua atelier mitra, pasangan foto transformasi Rompi Hutan, kampanye, pengerjaan dan dompet. Aset generatif siap untuk demo. Sembilan WebP terdahulu di `public/partner` tetap tersedia. SVG Tech-Pack adalah estimasi dan memerlukan pemeriksaan fisik sebelum produksi.
+
+## Administrator · Phase 05
+
+Buka /admin pada origin yang sama. Cari RW-105 dengan Ctrl+K atau ⌘K, lalu setujui pola dari Buyer dan lihat kronologinya berubah. Coba kurasi Jas Budi, periksa marketplace Buyer dan tinjau audit. Unduh CSV keuangan sesuai filter. Visual Dampak Sirkular menggunakan ilustrasi lokal hasil ImageGen (`public/buyer/impact.webp`). Jumlah pakaian merupakan estimasi dari foto masukan pesanan selesai.

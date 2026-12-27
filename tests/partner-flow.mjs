@@ -70,6 +70,17 @@ try {
   await visit("Profil");
   await visit("Fashion Maker");
   await see("Rp552.000");
+  const admin = await context.newPage();
+  admin.setDefaultTimeout(8000);
+  await admin.goto("/admin");
+  const metrics = admin.locator(".adm-kpis strong");
+  const money = async () =>
+    Promise.all(
+      [0, 1, 2, 3].map(async (i) =>
+        Number((await metrics.nth(i).innerText()).replace(/\D/g, "")),
+      ),
+    );
+  const start = await money();
   await visit("Buyer");
   await visit("Mulai Studio AI");
   await tap("Jaket denim", /Jaket Crop Kawung/, /Buat konsep/);
@@ -82,6 +93,16 @@ try {
   await see("Pembayaran diterima");
   const id = new URL(page.url()).searchParams.get("id");
   assert.ok(id);
+  await admin
+    .locator(".adm-scroll")
+    .getByText("RW-" + id.slice(0, 8).toUpperCase())
+    .click();
+  await admin
+    .getByText("Pembayaran diterima", { exact: true })
+    .filter({ visible: true })
+    .first()
+    .waitFor();
+  await admin.locator(".adm-facts").getByText("Ditahan").waitFor();
   await visit("Lanjut di Studio Perca");
   await see("Detail pesanan");
   assert.equal(new URL(page.url()).searchParams.get("id"), id);
@@ -99,6 +120,10 @@ try {
     "Terima pesanan",
   );
   await see("Lebar datar");
+  await admin
+    .locator(".adm-timeline")
+    .getByText("Desain layak dikerjakan")
+    .waitFor();
   await inspect("tech");
   await page.emulateMedia({ media: "print" });
   assert.ok(await page.locator(".p-pattern").isVisible());
@@ -139,6 +164,7 @@ try {
   await check("Kain kuat, pola aman", "Lapisan sudah ditambah.");
   await visit("Lanjut sebagai Buyer demo");
   await tap("Setujui pola", "Setujui pemotongan");
+  await admin.locator(".adm-timeline").getByText("Pola disetujui").waitFor();
   await visit("Lanjut di Studio Perca");
   for (const label of [
     "Mulai pemotongan",
@@ -156,6 +182,25 @@ try {
   await page.getByLabel("Ulasan penjahit").fill("Rapi sampai ke lapisan dalam");
   await tap("Simpan ulasan");
   await see("Ulasanmu · 5/5");
+  await admin
+    .locator("main")
+    .getByText(/Rapi sampai ke lapisan/)
+    .waitFor();
+  await admin.locator(".adm-timeline").getByText("Proses jahit").waitFor();
+  await admin.locator(".adm-facts").getByText("Dilepas").waitFor();
+  for (const v of ["Rp6.500", "Rp58.500", "50"])
+    await admin
+      .locator(".adm-facts dd")
+      .getByText(v, { exact: true })
+      .waitFor();
+  await admin.goto("/admin");
+  assert.deepEqual(
+    await money(),
+    start.map((n, i) => n + [77000, 6500, 1, 58500][i]),
+  );
+  console.log(
+    "Live 3-role timeline, escrow, GMV, commission, earnings, points and review OK",
+  );
   await visit("Profil");
   await visit("Fashion Maker");
   await visit("Dompet");

@@ -29,7 +29,7 @@ export async function buyerTransaction(edit?: Edit) {
         return;
       }
       result = edit ? edit(state) : state;
-      if (!read.result?.commerce?.business || result !== state)
+      if (!read.result?.commerce?.platform || result !== state)
         profiles.put(result, "buyer");
     };
     transaction.oncomplete = () => {

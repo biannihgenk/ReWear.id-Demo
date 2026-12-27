@@ -17,6 +17,7 @@
     "smoke": "node tests/smoke.mjs",
     "test:partner": "node tests/partner-flow.mjs",
     "test:business": "node tests/business-flow.mjs",
+    "test:admin": "node tests/admin-flow.mjs",
     "test:commerce": "node tests/commerce-flow.mjs",
     "test:buyer": "node tests/buyer-flow.mjs"
   },

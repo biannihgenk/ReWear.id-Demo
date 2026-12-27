@@ -18,3 +18,15 @@ export const businessRules = {
   freeCredits: 5,
   plusCredits: 20,
 } as const;
+
+// Illustrative single activations. No automatic billing in the local demo.
+export const plans = {
+  free: { name: "Free", price: 0, credits: businessRules.freeCredits },
+  premium: {
+    name: "Premium",
+    price: 25000,
+    credits: businessRules.plusCredits,
+  },
+  ultra: { name: "Ultra", price: 50000, credits: null },
+} as const;
+export type Plan = keyof typeof plans;

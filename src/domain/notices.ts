@@ -87,5 +87,34 @@ export function notices(c: Commerce, partner = false) {
         orderId: "",
         transaction: t.id,
       });
+  for (const log of c.platform?.audit ?? []) {
+    const ticket = c.tickets.find((t) => t.id === log.ref);
+    const job = c.orders.find((o) => o.id === ticket?.orderId);
+    if (
+      log.entity === "quality" &&
+      ticket &&
+      log.action !== "Catatan internal" &&
+      (!partner || job?.makerId === primaryMaker)
+    )
+      entries.push({
+        key: log.id,
+        at: log.at,
+        title: "Admin · " + log.action,
+        image: job?.concept.design ?? "check",
+        orderId: job?.id ?? "",
+        ticket: ticket.id,
+      });
+    if (
+      (partner && log.ref === primaryMaker) ||
+      (!partner && log.ref === primaryBuyer)
+    )
+      entries.push({
+        key: log.id,
+        at: log.at,
+        title: "Admin · " + log.action,
+        image: partner ? "perca" : "rewards",
+        orderId: "",
+      });
+  }
   return entries.sort((a, b) => b.at - a.at);
 }

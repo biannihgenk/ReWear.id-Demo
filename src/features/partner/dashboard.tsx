@@ -1,3 +1,4 @@
+import { curationLabels, platform } from "@/domain/platform";
 import { business, wallet, ticketStatus } from "@/domain/business";
 
 import Link from "next/link";
@@ -24,7 +25,7 @@ type Props = { maker: Maker; orders: Order[] };
 export function Row({ order: o }: { order: Order }) {
   return (
     <Link href={path("order", o.id)} className="p-row">
-      <Art id={o.concept.design} />
+      <Art snapshot={o.concept} id={o.concept.design} />
       <div>
         <small>
           {orderNumber(o)} · {o.buyerName ?? "Buyer"}
@@ -83,7 +84,13 @@ export function Dashboard({ maker, orders }: Props) {
         <div>
           <h1>{maker.name}</h1>
           <small>
-            {maker.area} · {profile.available ? "Mitra aktif" : "Dijeda"} · Demo
+            {maker.area} ·{" "}
+            {platform(c).curation[maker.id] !== "verified"
+              ? curationLabels[platform(c).curation[maker.id]!]
+              : profile.available
+                ? "Mitra aktif"
+                : "Dijeda"}{" "}
+            · Demo
           </small>
         </div>
         <span>
@@ -91,6 +98,16 @@ export function Dashboard({ maker, orders }: Props) {
           {rating(maker, c).value}
         </span>
       </div>
+      {platform(c).curation[maker.id] !== "verified" && (
+        <p className="p-reminder">
+          Kurasi ·{" "}
+          {
+            platform(c).audit.find(
+              (l) => l.entity === "makers" && l.ref === maker.id,
+            )?.reason
+          }
+        </p>
+      )}
       <section className="p-totals">
         <Link href={path("wallet")}>
           <small>Saldo siap tarik</small>

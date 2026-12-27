@@ -1,7 +1,8 @@
+import { conceptInfo } from "@/domain/platform";
 import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/controls";
-import { designById, rupiah } from "@/data/catalog";
+import { rupiah } from "@/data/catalog";
 import type { Concept } from "@/domain/buyer";
 import {
   amend,
@@ -82,7 +83,7 @@ export function GarmentPair({
   concept: Concept;
   final?: boolean;
 }) {
-  const design = designById(concept.design)!;
+  const design = conceptInfo(concept);
   return (
     <div className="compare">
       <figure>
@@ -90,7 +91,7 @@ export function GarmentPair({
         <figcaption>Sebelum</figcaption>
       </figure>
       <figure>
-        <Art id={design.id} alt={design.title} />
+        <Art id={design.id} snapshot={concept} alt={design.title} />
         <figcaption>{final ? "Hasil simulasi" : "Rencana desain"}</figcaption>
       </figure>
     </div>
@@ -107,7 +108,7 @@ export function Specifications({
 }) {
   return (
     <div className="spec">
-      <strong>{designById(concept.design)?.title}</strong>
+      <strong>{conceptInfo(concept)?.title}</strong>
       <p>{[concept.style, concept.material, ...concept.changes].join(" · ")}</p>
       {concept.note && <p>{concept.note}</p>}
       {measurements && (
@@ -159,12 +160,12 @@ export function OrderRow({ order }: { order: Order }) {
   const { c } = useCommerce();
   return (
     <Link href={route("order", order.id)} className="resume order-row">
-      <Art id={order.concept.design} />
+      <Art snapshot={order.concept} id={order.concept.design} />
       <div>
         <small>
           {orderNumber(order)} · {makerName(c, order.makerId)}
         </small>
-        <strong>{designById(order.concept.design)?.title}</strong>
+        <strong>{conceptInfo(order.concept)?.title}</strong>
         <span>{labels[order.status]}</span>
       </div>
       <CaretRight aria-hidden />

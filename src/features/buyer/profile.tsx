@@ -1,9 +1,11 @@
+import { conceptInfo } from "@/domain/platform";
 import { notices } from "@/domain/notices";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/controls";
-import { designById } from "@/data/catalog";
-import { businessRules } from "@/config/business";
+import { rupiah } from "@/data/catalog";
+import { currentPlan, switchPlan } from "@/domain/platform";
+import { plans, type Plan } from "@/config/business";
 import { balance, buyerOrders } from "@/domain/commerce";
 import { Art, Heading, route, useMakerParam } from "./shared";
 import {
@@ -33,7 +35,12 @@ export function Account() {
     ["Pesanan", buyerOrders(c).length, "orders", Package],
     ["Notifikasi", unread + " baru", "inbox", Bell],
     ["Eco-Points", balance(c), "rewards", Leaf],
-    ["Kredit AI & paket", state.credits, "credits", Sparkle],
+    [
+      "Kredit AI & paket",
+      currentPlan(c) === "ultra" ? "Ultra" : state.credits,
+      "credits",
+      Sparkle,
+    ],
     ["Desain tersimpan", state.saved.length, "saved", BookmarkSimple],
     ["Riwayat Studio", state.history.length, "history", ClockCounterClockwise],
     ["Fashion maker", "Malang", "makers", Storefront],
@@ -45,7 +52,13 @@ export function Account() {
         <Art id="thread" />
         <div>
           <h2>{c.name} · Profil demo</h2>
-          <p>{c.plus ? "ReWear Plus" : "Paket gratis"}</p>
+          <p>
+            {currentPlan(c) === "ultra"
+              ? "ReWear Ultra"
+              : c.plus
+                ? "ReWear Plus"
+                : "Paket gratis"}
+          </p>
         </div>
       </div>
       <div className="list">
@@ -78,69 +91,89 @@ export function Credits() {
   const router = useRouter();
   const params = useSearchParams();
   const makerParam = useMakerParam();
-  const limit = c.plus ? businessRules.plusCredits : businessRules.freeCredits;
-  const other = c.plus ? businessRules.freeCredits : businessRules.plusCredits;
-  async function switchPlan() {
-    const plus = !c.plus;
-    await update((s) =>
-      s.commerce.plus === plus
-        ? s
-        : {
-            ...s,
-            credits: plus ? other : Math.min(other, s.credits),
-            commerce: { ...s.commerce, plus },
-          },
+  const plan = currentPlan(c),
+    limit = plans[plan].credits;
+  async function activate(to: Plan) {
+    const id = crypto.randomUUID();
+    const next = await update((s) => switchPlan(s, plan, to, id, Date.now()));
+    notify(
+      currentPlan(next.commerce) === to
+        ? "Paket demo diperbarui"
+        : "Periksa status paket.",
     );
-    notify("Paket demo diperbarui");
   }
   return (
     <>
       <section className="credit-box">
         <Sparkle size={26} weight="fill" aria-hidden />
-        <h2>{state.credits} kredit AI</h2>
-        <p>{c.plus ? "ReWear Plus" : "Paket gratis"} · 1 kredit per konsep</p>
-        <Button
-          variant="secondary"
-          disabled={state.credits >= limit}
-          onClick={async () => {
-            await update((s) => ({
-              ...s,
-              credits: s.commerce.plus
-                ? businessRules.plusCredits
-                : businessRules.freeCredits,
-            }));
-            notify("Kredit demo diisi ulang");
-            if (params.get("from") === "studio")
-              router.push(route("studio") + makerParam);
-          }}
-        >
-          Isi ulang gratis hingga {limit} kredit
-        </Button>
+        <h2>{limit ? state.credits + " kredit AI" : "ReWear Ultra"}</h2>
+        <p>
+          {limit
+            ? plans[plan].name + " · 1 kredit per konsep"
+            : "Konsep tanpa batas selama demo"}
+        </p>
+        {limit && (
+          <Button
+            variant="secondary"
+            disabled={state.credits >= limit}
+            onClick={async () => {
+              await update((s) => ({
+                ...s,
+                credits:
+                  currentPlan(s.commerce) === plan
+                    ? Math.max(s.credits, limit)
+                    : s.credits,
+              }));
+              notify("Kredit demo diisi ulang");
+              if (params.get("from") === "studio")
+                router.push(route("studio") + makerParam);
+            }}
+          >
+            Isi ulang gratis hingga {limit} kredit
+          </Button>
+        )}
       </section>
       <p className="hint">
-        Isi ulang gratis selama demo. Paket {c.plus ? "gratis" : "Plus"}{" "}
-        memiliki kuota {other} kredit.
+        Harga per aktivasi demo. Tanpa pembayaran nyata atau perpanjangan
+        otomatis. Paket Premium menggunakan kuota ReWear Plus.
       </p>
       <div className="stack">
-        <Confirm
-          title="Ubah paket demo?"
-          label={c.plus ? "Kembali ke paket gratis" : "Upgrade ke ReWear Plus"}
-          confirm="Ubah paket"
-          onConfirm={switchPlan}
-        >
-          <p>
-            {c.plus ? "Saldo dibatasi hingga" : "Saldo akan terisi hingga"}{" "}
-            {other} kredit. Simulasi tanpa biaya dan perpanjangan otomatis.
-          </p>
-        </Confirm>
+        {(["free", "premium", "ultra"] as const)
+          .filter((k) => k !== plan)
+          .map((k) => (
+            <Confirm
+              key={k}
+              title="Ubah paket demo?"
+              label={
+                k === "free"
+                  ? "Kembali ke paket gratis"
+                  : k === "premium"
+                    ? "Upgrade ke ReWear Plus"
+                    : "Aktifkan Ultra"
+              }
+              confirm="Ubah paket"
+              onConfirm={() => activate(k)}
+            >
+              <p>
+                {plans[k].name} · {rupiah(plans[k].price)} ·{" "}
+                {plans[k].credits
+                  ? plans[k].credits + " kredit"
+                  : "Konsep tanpa batas"}
+                .{" "}
+                {k === "free"
+                  ? "Sisa kredit dibatasi sesuai kuota gratis."
+                  : "Aktivasi dicatat sebagai transaksi simulasi."}
+              </p>
+            </Confirm>
+          ))}
       </div>
       <Heading>Penggunaan kredit</Heading>
       {state.history.length ? (
         <div className="list">
           {state.history.map((item) => (
             <Link key={item.id} href={route("result", item.id)}>
-              <Art id={item.design} />
-              {designById(item.design)?.title}
+              <Art snapshot={item} id={item.design} />
+              {conceptInfo(item)?.title}
               <span>−1 kredit</span>
             </Link>
           ))}

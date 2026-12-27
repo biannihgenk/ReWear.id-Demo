@@ -1,6 +1,6 @@
 # ReWear.id · Buyer & Fashion Maker
 
-Phase 04B menghubungkan portal mitra dengan pesanan Buyer di browser yang sama. Buyer menghubungkan desain Studio dengan pencarian mitra, checkout, persetujuan pola, pelacakan, ulasan dan Eco-Points. Semua transaksi dan tindakan penjahit dalam Buyer berupa simulasi lokal.
+Phase 05 menghubungkan Administrator, Fashion Maker dan Buyer dalam satu simulasi di browser yang sama. Buyer menghubungkan desain Studio dengan pencarian mitra, checkout, persetujuan pola, pelacakan, ulasan dan Eco-Points. Semua transaksi dan tindakan penjahit dalam Buyer berupa simulasi lokal.
 
 ## Menjalankan secara lokal
 
@@ -20,10 +20,10 @@ Jika dependensi sudah terpasang, langsung gunakan npm run dev. Buka [demo lokal]
 | /demo          | Pilih perspektif, periksa peran terakhir dan reset       |
 | /buyer         | Studio, desain, mitra, pesanan, koleksi dan profil       |
 | /partner       | Portal Fashion Maker, Tech-Pack, pemeriksaan dan progres |
-| /admin         | Halaman sementara dengan tautan kembali                  |
+| /admin         | Pusat bisnis, transaksi, kurasi, mutu dan audit          |
 | /design-system | Pratinjau internal saat development, 404 pada produksi   |
 
-Pilih peran, kembali melalui logo, lalu muat ulang. Terakhir dibuka menampilkan pilihan yang disimpan. Reset meminta konfirmasi dan menghapus pilihan peran lalu memulihkan data awal kedua peran. Gunakan origin yang sama saat menguji persistensi.
+Pilih peran, kembali melalui logo, lalu muat ulang. Terakhir dibuka menampilkan pilihan yang disimpan. Reset meminta konfirmasi dan menghapus pilihan peran lalu memulihkan data awal ketiga peran. Gunakan origin yang sama saat menguji persistensi.
 
 ## Pemeriksaan
 
@@ -85,3 +85,5 @@ Foto dan konsep memakai IndexedDB lokal. Gunakan foto pakaian contoh. Reset di /
 Pilih Buyer (Nara) atau Fashion Maker (Studio Perca) di [/demo](http://127.0.0.1:3000/demo). Buka RW-104 untuk validasi, RW-105 untuk persetujuan pola atau RW-106 untuk melanjutkan produksi. Untuk pesanan baru, pilih Studio Perca di marketplace. Gunakan tautan pada detail pesanan untuk berpindah peran. Mitra lain tetap memiliki pesanan sendiri dan memakai simulasi bantuan di Buyer.
 
 Dengan server lokal aktif, jalankan `npm run test:partner` untuk siklus pesanan dan `npm run test:business` untuk profil, promosi, tiket, dompet, sinkronisasi tab serta reset. Gunakan Chrome dan origin yang sama.
+
+Buka [/admin](http://127.0.0.1:3000/admin) pada tab lain untuk memantau pesanan yang sama. Jalankan `npm run test:partner` untuk siklus tiga peran dan `npm run test:admin` untuk kontrol bisnis, monetisasi, sengketa dan reset.

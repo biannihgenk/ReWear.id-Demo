@@ -1,15 +1,9 @@
+import { conceptInfo } from "@/domain/platform";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/controls";
-import {
-  catalog,
-  changes,
-  designById,
-  materials,
-  makerById,
-  styles,
-} from "@/data/catalog";
+import { changes, materials, makerById, styles } from "@/data/catalog";
 import {
   generate,
   hasAccess,
@@ -18,6 +12,7 @@ import {
   toggle,
   type Draft,
 } from "@/domain/buyer";
+import { visible, currentPlan } from "@/domain/platform";
 import { makerName } from "@/domain/commerce";
 import { useBuyer } from "./state";
 import {
@@ -36,10 +31,10 @@ function TemplatePicker() {
   const { state, update } = useBuyer();
   const router = useRouter();
   const makerParam = useMakerParam();
-  const selected = designById(state.draft.template ?? "");
+  const selected = visible(state).find((t) => t.id === state.draft.template);
   return (
     <div className="rail templates">
-      {[...catalog]
+      {visible(state)
         .sort(
           (a, b) =>
             Number(b.id === selected?.id) - Number(a.id === selected?.id),
@@ -62,7 +57,7 @@ function TemplatePicker() {
                 void update((s) => selectTemplate(s, item));
               }}
             >
-              <Art id={item.id} />
+              <Art template id={item.id} />
               {item.title}
               {(locked || active) && (
                 <span>
@@ -149,15 +144,17 @@ function Preferences() {
 export function Studio() {
   const { state, update, notify } = useBuyer();
   const { draft, credits } = state;
+  const unlimited = currentPlan(state.commerce) === "ultra";
   const router = useRouter();
   const maker = makerById(useSearchParams().get("maker") ?? "");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const lock = useRef(false);
-  const template = designById(draft.template ?? "");
+  const template = visible(state).find((t) => t.id === draft.template);
   const mode = draft.mode;
   const ready = draft.photos.length > 0 && (mode === "Manual" || !!template);
-  const reference = mode === "Manual" ? manualMatch(draft) : template;
+  const reference =
+    mode === "Manual" ? manualMatch(draft, visible(state)) : template;
   async function create() {
     if (!ready || lock.current) return;
     lock.current = true;
@@ -217,7 +214,7 @@ export function Studio() {
       </fieldset>
       {reference && (
         <div className="resume">
-          <Art id={reference.id} />
+          <Art template id={reference.id} />
           <span>
             Referensi visual simulasi<strong>{reference.title}</strong>
           </span>
@@ -228,7 +225,7 @@ export function Studio() {
         arahanmu tersimpan dalam ringkasan desain.
       </p>
       <div className="studio-action">
-        {!credits ? (
+        {!credits && !unlimited ? (
           <Link
             className="action"
             href={
@@ -242,7 +239,11 @@ export function Studio() {
         ) : (
           <Button disabled={!ready || busy || loading} onClick={create}>
             <Sparkle weight="fill" aria-hidden />
-            {loading ? "Menyusun konsep…" : "Buat konsep · 1 kredit"}
+            {loading
+              ? "Menyusun konsep…"
+              : unlimited
+                ? "Buat konsep · Ultra"
+                : "Buat konsep · 1 kredit"}
           </Button>
         )}
         {!ready && credits > 0 && (
@@ -268,7 +269,7 @@ export function Result({ id }: { id: string }) {
         Konsep ini tidak ditemukan.
       </Empty>
     );
-  const item = designById(concept.design)!;
+  const item = conceptInfo(concept);
   const { photos, style, material, changes, note, template } = concept;
   return (
     <>
@@ -282,7 +283,7 @@ export function Result({ id }: { id: string }) {
           <figcaption>Sebelum</figcaption>
         </figure>
         <figure>
-          <Art id={item.id} alt={item.title} />
+          <Art id={item.id} alt={item.title} snapshot={concept} />
           <figcaption>Sesudah · Simulasi</figcaption>
         </figure>
       </div>

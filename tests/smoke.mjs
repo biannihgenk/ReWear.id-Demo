@@ -41,7 +41,12 @@ try {
       }
       if ([360, 390, 1280].includes(width)) {
         await page.evaluate(() =>
-          Promise.all(Array.from(document.images, (img) => img.decode())),
+          Promise.all(
+            Array.from(document.images, (img) => {
+              img.loading = "eager";
+              return img.decode();
+            }),
+          ),
         );
         await page.screenshot({
           path: ".smoke/" + name + "-" + width + ".png",
@@ -73,16 +78,13 @@ try {
             ? "Halo, Nara!"
             : role === "partner"
               ? "Studio Perca"
-              : title,
+              : "Ringkasan bisnis",
       })
       .waitFor();
     await verifyLayout(role);
     await page
       .getByRole("link", {
-        name:
-          role !== "admin"
-            ? "ReWear.id, kembali ke pilihan peran"
-            : "Kembali ke pilihan peran",
+        name: "ReWear.id, kembali ke pilihan peran",
         exact: true,
       })
       .click();

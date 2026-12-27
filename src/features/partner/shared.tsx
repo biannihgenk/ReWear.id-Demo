@@ -1,8 +1,9 @@
+import { conceptInfo } from "@/domain/platform";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { designById } from "@/data/catalog";
+
 import { labels, type Order } from "@/domain/commerce";
 import { operate, type Operation } from "@/domain/partner";
 import { useCommerce } from "../commerce/common";
@@ -28,7 +29,7 @@ export const titles = {
 export type Screen = keyof typeof titles;
 export const path = (view: Screen, id?: string) =>
   "/partner?view=" + view + (id ? "&id=" + encodeURIComponent(id) : "");
-export const titleOf = (o: Order) => designById(o.concept.design)!.title;
+export const titleOf = (o: Order) => conceptInfo(o.concept).title;
 export function Scene({ name, alt = "" }: { name: string; alt?: string }) {
   return (
     <Image

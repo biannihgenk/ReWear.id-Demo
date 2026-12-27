@@ -1,8 +1,10 @@
+import { conceptInfo } from "@/domain/platform";
 import { useStudio } from "../business/shared";
 import { closed, buyerOrders } from "@/domain/commerce";
 import Link from "next/link";
 import { recommend } from "@/domain/buyer";
-import { designById, looks } from "@/data/catalog";
+import { verified, visible } from "@/domain/platform";
+import { looks } from "@/data/catalog";
 import { MakerRow } from "../commerce/market";
 import { OrderRow } from "../commerce/common";
 import { useBuyer } from "./state";
@@ -59,9 +61,9 @@ export function Home() {
       {active && <OrderRow order={active} />}
       {latest && (
         <Link className="resume" href={route("result", latest.id)}>
-          <Art id={latest.design} />
+          <Art snapshot={latest} id={latest.design} />
           <span>
-            Desain terakhirmu<strong>{designById(latest.design)?.title}</strong>
+            Desain terakhirmu<strong>{conceptInfo(latest)?.title}</strong>
           </span>
           <CaretRight aria-hidden />
         </Link>
@@ -69,7 +71,10 @@ export function Home() {
       <section>
         <Heading to={route("discover")}>Pilihan untukmu</Heading>
         <div className="rail">
-          {recommend(state.history).map((item) => (
+          {recommend(
+            state.history,
+            visible(state).filter((t) => t.published),
+          ).map((item) => (
             <DesignCard key={item.id} item={item} />
           ))}
         </div>
@@ -77,20 +82,31 @@ export function Home() {
       <section>
         <Heading to={route("discover") + "&mode=looks"}>Inspirasi gaya</Heading>
         <div className="tiles">
-          {looks.slice(0, 2).map((id) => (
-            <Link key={id} href={route("detail", id)}>
-              <Art id={"look-" + id} />
-              <strong>
-                {id === "ikat" ? "Sentuhan tenun" : "Denim sehari-hari"}
-                <ArrowRight aria-hidden />
-              </strong>
-            </Link>
-          ))}
+          {looks
+            .filter((id) =>
+              visible(state).some((t) => t.id === id && t.published),
+            )
+            .slice(0, 2)
+            .map((id) => (
+              <Link key={id} href={route("detail", id)}>
+                <Art id={"look-" + id} />
+                <strong>
+                  {id === "ikat" ? "Sentuhan tenun" : "Denim sehari-hari"}
+                  <ArrowRight aria-hidden />
+                </strong>
+              </Link>
+            ))}
         </div>
       </section>
       <section>
         <Heading to={route("makers")}>Penjahit pilihan</Heading>
-        <MakerRow maker={studio} />
+        {verified(state.commerce, studio.id) ? (
+          <MakerRow maker={studio} />
+        ) : (
+          <Link className="action" href={route("makers")}>
+            Jelajahi penjahit lokal
+          </Link>
+        )}
       </section>
     </>
   );

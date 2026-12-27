@@ -1,5 +1,12 @@
+import {
+  paused,
+  validTime,
+  verified,
+  conceptInfo,
+  type Platform,
+} from "./platform.ts";
 import { businessRules as rules } from "../config/business.ts";
-import { designById, makerById, type Maker } from "../data/catalog.ts";
+import { makerById, type Maker } from "../data/catalog.ts";
 import type { Business, TicketUpdate } from "./business.ts";
 import type { Photo, Concept } from "./buyer.ts";
 
@@ -75,6 +82,12 @@ export type Order = Checkout & {
 export type Ticket = {
   kind?: "warranty" | "help";
   evidence?: Photo;
+  responses?: {
+    actor: "Buyer" | "Mitra";
+    request: string;
+    text: string;
+    at: number;
+  }[];
   updates?: TicketUpdate[];
   id: string;
   orderId: string;
@@ -83,6 +96,7 @@ export type Ticket = {
 };
 export type Commerce = {
   business?: Business;
+  platform?: Platform;
   version: 1;
   name: string;
   measurements: Measurements | null;
@@ -127,7 +141,8 @@ export const makerName = (c: Commerce, id: string) =>
 export const buyerOrders = (c: Commerce) =>
   c.orders.filter((o) => o.buyerId === primaryBuyer);
 export const available = (c: Commerce, id: string) =>
-  id !== primaryMaker || c.business?.profile.available !== false;
+  verified(c, id) &&
+  (id !== primaryMaker || c.business?.profile.available !== false);
 export function balance(c: Commerce) {
   return buyerOrders(c).reduce(
     (total, o) =>
@@ -161,6 +176,7 @@ export function beginCheckout(
 ) {
   if (
     !makerById(makerId) ||
+    paused(c) ||
     !available(c, makerId) ||
     c.drafts.some(
       (d) =>
@@ -200,7 +216,7 @@ export function pay(
     return c;
   const concept = history.find((item) => item.id === draft.conceptId);
   const maker = makerById(draft.makerId);
-  if (!concept || !maker || !available(c, draft.makerId)) return c;
+  if (paused(c) || !concept || !maker || !available(c, draft.makerId)) return c;
   const price = quote(maker, concept, draft);
   if (
     price.pointsUsed > balance(c) ||
@@ -328,7 +344,7 @@ export function transition(
     event.note =
       revision?.status === "revision"
         ? "Pola disesuaikan mengikuti permintaanmu: " + revision.note
-        : "Kain layak diolah. " + designById(order.concept.design)!.detail;
+        : "Kain layak diolah. " + conceptInfo(order.concept).detail;
   }
   const updated: Order = {
     ...order,
@@ -390,20 +406,22 @@ function validOrder(o: Order) {
   return (
     validCheckout(o) &&
     o.concept?.id === o.conceptId &&
-    !!designById(o.concept.design) &&
+    !!conceptInfo(o.concept) &&
     Array.isArray(o.concept.changes) &&
     Array.isArray(o.concept.photos) &&
     !!o.concept.photos[0] &&
     Number.isSafeInteger(o.quote?.total) &&
     o.quote.total >= 0 &&
     o.payment?.amount === o.quote.total &&
+    validTime(o.payment.at) &&
+    typeof o.payment.id === "string" &&
     o.payment.simulated === true &&
     (o.managed === undefined || typeof o.managed === "boolean") &&
     (o.buyerName === undefined || typeof o.buyerName === "string") &&
     (["cancelled", "rejected"].includes(o.status)
       ? o.refund?.amount === o.payment.amount &&
         o.refund.points === o.quote.pointsUsed &&
-        Number.isFinite(o.refund.at)
+        validTime(o.refund.at)
       : !o.refund) &&
     Number.isSafeInteger(o.quote.pointsUsed) &&
     Array.isArray(o.events) &&
@@ -414,14 +432,14 @@ function validOrder(o: Order) {
         e &&
         Object.hasOwn(labels, e.status) &&
         e.actor === actorFor(e.status) &&
-        Number.isFinite(e.at),
+        validTime(e.at),
     ) &&
     (o.status === "completed"
       ? !!o.settlement &&
         Number.isSafeInteger(o.settlement.points) &&
         o.settlement.makerNet === earnings(o.quote).makerNet &&
         o.settlement.commission === earnings(o.quote).commission &&
-        Number.isFinite(o.settlement.at) &&
+        validTime(o.settlement.at) &&
         (!o.review ||
           (Number.isInteger(o.review.stars) &&
             o.review.stars >= 1 &&

@@ -10,6 +10,8 @@ import {
 } from "@/domain/commerce";
 import {
   openTicket,
+  communications,
+  provideInformation,
   ticketStatus,
   ticketLabels,
   updateTicket,
@@ -34,6 +36,14 @@ function Conversation({
   const { c, commit, notify } = useCommerce();
   const [text, set] = useState("");
   const status = ticketStatus(t);
+  const [answer, respond] = useState("");
+  const { timeline, latest } = communications(c, t);
+  const actor = partner ? "Mitra" : "Buyer";
+  const canReply =
+    latest &&
+    status !== "closed" &&
+    status !== "resolved" &&
+    !t.responses?.some((a) => a.request === latest && a.actor === actor);
   const o = c.orders.find((o) => o.id === t.orderId);
   const next: Record<string, TicketUpdate["status"]> = {
     open: "responded",
@@ -85,14 +95,44 @@ function Conversation({
           {titleOf(o)} · Detail pesanan
         </Link>
       )}
-      {t.updates?.map((u) => (
-        <blockquote key={u.status}>
+      {timeline.map((line, i) => (
+        <blockquote key={i}>
           <strong>
-            {ticketLabels[u.status]} · {dateLabel(u.at)}
+            {line.title} · {dateLabel(line.at)}
           </strong>
-          <p>{u.message}</p>
+          <p>{line.text}</p>
         </blockquote>
       ))}
+      {canReply && (
+        <div className="stack">
+          <label className="field">
+            Informasi tambahan
+            <textarea
+              value={answer}
+              maxLength={500}
+              onChange={(e) => respond(e.target.value)}
+            />
+          </label>
+          <Button
+            disabled={!answer.trim()}
+            onClick={async () => {
+              await commit((data) =>
+                provideInformation(
+                  data,
+                  t.id,
+                  latest,
+                  actor,
+                  answer,
+                  Date.now(),
+                ),
+              );
+              respond("");
+            }}
+          >
+            Jawab Admin
+          </Button>
+        </div>
+      )}
       {enabled && (
         <div className="stack">
           {partner && (

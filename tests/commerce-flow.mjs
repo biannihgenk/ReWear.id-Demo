@@ -15,7 +15,8 @@ try {
   });
   page.on("pageerror", (err) => errors.push(err.message));
   page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
+    if (msg.type() === "error")
+      errors.push(msg.location().url + " " + msg.text());
   });
   page.setDefaultTimeout(10000);
   const button = (name) =>

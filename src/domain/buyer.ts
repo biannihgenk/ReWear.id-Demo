@@ -1,3 +1,10 @@
+import {
+  currentPlan,
+  paused,
+  findTemplate,
+  visible,
+  type Template,
+} from "./platform.ts";
 import { newCommerce, validCommerce, type Commerce } from "./commerce.ts";
 import { businessRules } from "../config/business.ts";
 import { perspectives } from "../data/seed.ts";
@@ -22,7 +29,12 @@ export type Draft = {
   changes: string[];
   note: string;
 };
-export type Concept = Draft & { id: string; design: string; created: number };
+export type Concept = Draft & {
+  id: string;
+  design: string;
+  spec?: Template;
+  created: number;
+};
 export type Buyer = {
   commerce: Commerce;
   version: 1;
@@ -57,7 +69,10 @@ export function toggle(values: string[], key: string) {
     : [...values, key];
 }
 export function hasAccess(state: Buyer, item: Design) {
-  return !item.price || state.owned.includes(item.id);
+  const live = findTemplate(state.commerce, item.id);
+  return (
+    !!live && ((live.published && !live.price) || state.owned.includes(item.id))
+  );
 }
 export function selectTemplate(state: Buyer, item: Design): Buyer {
   if (!hasAccess(state, item)) return state;
@@ -72,7 +87,7 @@ export function selectTemplate(state: Buyer, item: Design): Buyer {
     },
   };
 }
-export function manualMatch(draft: Draft) {
+export function manualMatch(draft: Draft, items: Design[] = [...catalog]) {
   const description = [draft.note, ...draft.changes].join(" ").toLowerCase();
   const score = (item: Design) => {
     const terms = [item.category, ...item.title.split(" ")];
@@ -84,7 +99,7 @@ export function manualMatch(draft: Draft) {
     );
   };
   return (
-    catalog
+    items
       .filter((item) => !item.price)
       .sort((a, b) => score(b) - score(a))[0] ?? catalog[0]
   );
@@ -93,23 +108,35 @@ export function generate(state: Buyer, id: string, created: number): Buyer {
   const { draft, credits, history } = state;
   const item =
     draft.mode === "Manual"
-      ? manualMatch(draft)
-      : designById(draft.template ?? "");
+      ? manualMatch(draft, visible(state))
+      : findTemplate(state.commerce, draft.template ?? "");
+  const unlimited = currentPlan(state.commerce) === "ultra";
   if (
     !item ||
     !hasAccess(state, item) ||
     !draft.photos.length ||
-    credits < 1 ||
+    paused(state.commerce) ||
+    (!unlimited && credits < 1) ||
     history.some((entry) => entry.id === id)
   )
     return state;
-  const concept = { ...draft, id, created, design: item.id };
-  return { ...state, history: [concept, ...history], credits: credits - 1 };
+  const concept = {
+    ...draft,
+    id,
+    created,
+    design: item.id,
+    spec: findTemplate(state.commerce, item.id),
+  };
+  return {
+    ...state,
+    history: [concept, ...history],
+    credits: unlimited ? credits : credits - 1,
+  };
 }
 function strings(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((v) => typeof v === "string");
 }
-function validDraft(value: unknown): value is Draft {
+function validDraft(value: unknown, c: Commerce): value is Draft {
   const draft = value as Draft | undefined;
   return (
     !!draft &&
@@ -122,7 +149,7 @@ function validDraft(value: unknown): value is Draft {
         typeof p.name === "string" &&
         (p.source instanceof Blob || samples.some((s) => s.id === p.source)),
     ) &&
-    (draft.template === null || !!designById(draft.template)) &&
+    (draft.template === null || !!findTemplate(c, draft.template)) &&
     styles.includes(draft.style) &&
     materials.includes(draft.material) &&
     strings(draft.changes) &&
@@ -137,24 +164,24 @@ export function validBuyer(value: unknown): value is Buyer {
     validCommerce(data.commerce) &&
     strings(data.saved) &&
     strings(data.owned) &&
-    validDraft(data.draft) &&
+    validDraft(data.draft, data.commerce) &&
     Number.isSafeInteger(data.credits) &&
     data.credits >= 0 &&
     Array.isArray(data.history) &&
     data.history.every(
       (c) =>
         typeof c?.id === "string" &&
-        !!designById(c.design) &&
+        !!findTemplate(data.commerce, c.design) &&
         Number.isFinite(c.created) &&
-        validDraft(c) &&
+        validDraft(c, data.commerce) &&
         c.photos.length > 0,
     )
   );
 }
 
-export function recommend(history: Concept[]) {
+export function recommend(history: Concept[], items: Design[] = [...catalog]) {
   const latest = history[0];
-  if (!latest) return catalog.slice(0, 5);
+  if (!latest) return items.slice(0, 5);
   const source = designById(latest.design);
   const affinity = (item: Design) => {
     return (
@@ -163,7 +190,7 @@ export function recommend(history: Concept[]) {
       Number(item.category === source?.category)
     );
   };
-  return catalog
+  return items
     .filter((item) => item.id !== latest.design)
     .sort((a, b) => affinity(b) - affinity(a))
     .slice(0, 5);

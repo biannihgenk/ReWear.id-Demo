@@ -1,8 +1,9 @@
+import { conceptInfo } from "@/domain/platform";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useOptimistic, useTransition } from "react";
 import { businessRules as rules } from "@/config/business";
-import { makerById, rupiah, designById } from "@/data/catalog";
+import { makerById, rupiah } from "@/data/catalog";
 import { useStudio } from "../business/shared";
 import {
   buyerOrders,
@@ -191,7 +192,7 @@ export function CheckoutPage({ id }: { id: string }) {
           onConfirm={confirm}
         >
           <p>
-            <strong>{designById(concept.design)?.title}</strong>
+            <strong>{conceptInfo(concept)?.title}</strong>
             <br />
             {maker.name} · {maker.days} hari
           </p>
