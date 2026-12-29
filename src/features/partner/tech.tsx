@@ -177,6 +177,7 @@ export function Sheet({
                     const items = current.qc ?? [];
                     return {
                       ...current,
+                      qcAt: Date.now(),
                       qc: items.includes(line)
                         ? items.filter((t) => t !== line)
                         : [...items, line],

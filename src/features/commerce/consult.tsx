@@ -1,162 +1,130 @@
 import Link from "next/link";
-import { useState } from "react";
-import { newId } from "@/domain/id";
 import { conceptInfo } from "@/domain/platform";
-import { available, primaryMaker, makerName } from "@/domain/commerce";
-import { markRead } from "@/domain/chat";
-import { route, Art } from "../buyer/shared";
-import { Sheet } from "../partner/tech";
+import { labels, primaryMaker, makerName } from "@/domain/commerce";
+import { connected } from "@/domain/chat";
+import { Art, route } from "../buyer/shared";
+import { Pattern, Sheet } from "../partner/tech";
 import { path } from "../partner/shared";
-import { useCommerce, dateLabel, GarmentPair } from "./common";
+import { dateLabel, orderNumber, useCommerce } from "./common";
+import { Attachment, Conversation } from "./chat";
 import styles from "./chat.module.css";
-export function Consultations() {
-  const { c } = useCommerce();
-  return (
-    <>
-      {c.consults?.map((t) => (
-        <Link
-          key={t.concept.id}
-          href={path("consult", t.concept.id)}
-          className="resume"
-        >
-          <Art id={t.concept.design} snapshot={t.concept} />
-          <span>
-            Konsultasi · {c.name}
-            <strong>{conceptInfo(t.concept).title}</strong>
-            {t.messages.at(-1)?.text.slice(0, 54)}
-          </span>
-        </Link>
-      ))}
-    </>
-  );
-}
+
 export function Consult({
   id,
   partner = false,
+  chat = false,
 }: {
   id: string;
   partner?: boolean;
+  chat?: boolean;
 }) {
-  const { state, c, commit, notify } = useCommerce();
-  const [text, set] = useState(""),
-    [busy, lock] = useState(false);
-  const thread = c.consults?.find((t) => t.concept.id === id);
-  const design =
-    thread?.concept ?? (!partner && state.history.find((v) => v.id === id));
+  const { state, c } = useCommerce();
+  const thread = chat
+    ? undefined
+    : c.consults?.find((t) => t.concept.id === id);
   const order = c.orders.find(
-    (o) =>
-      o.conceptId === id &&
-      o.makerId === primaryMaker &&
-      o.buyerId === "demo-buyer",
+    (o) => connected(o) && (chat ? o.id === id : o.conceptId === id),
   );
+  const design = chat
+    ? order?.concept
+    : (thread?.concept ?? (!partner && state.history.find((v) => v.id === id)));
+  const to = partner ? path : route;
   if (!design)
     return order ? (
-      <Link
-        className="action"
-        href={partner ? path("order", order.id) : route("order", order.id)}
-      >
+      <Link className="action" href={to("chat", order.id)}>
         Buka chat pesanan
       </Link>
     ) : (
-      <p>Konsultasi belum tersedia.</p>
+      <p>Percakapan belum tersedia.</p>
     );
-  const unread =
-    thread?.messages.filter((m) => m.partner !== partner).map((m) => m.id) ??
-    [];
+  const job = chat ? order : undefined;
   const maker = makerName(c, primaryMaker);
+  const event = job?.events.at(-1);
+  const other = partner ? "Buyer" : maker;
   return (
     <>
-      <h2>{conceptInfo(design).title}</h2>
-      <GarmentPair concept={design} />
-      <details className="rw-fold">
-        <summary>Brief & Tech-Pack</summary>
-        <Sheet c={design} size={c.measurements} />
-      </details>
-      <section className={styles.thread}>
-        <h3>{partner ? c.name : maker} · Konsultasi</h3>
-        <div role="log">
-          {thread?.messages.map((m) => (
-            <article key={m.id} data-own={m.partner === partner}>
-              <small>
-                {m.partner ? maker : c.name} · {dateLabel(m.at)}
-              </small>
-              {m.text}
-            </article>
-          ))}
+      <div className={styles.room}>
+        <div className={styles.context}>
+          <Art id={design.design} snapshot={design} />
+          <div>
+            <small>
+              {job ? orderNumber(job) : "Konsep"} · Desain v
+              {design.edition ?? 1} · Spek v{1 + (job?.specs?.length ?? 0)}
+            </small>
+            <h3>{conceptInfo(design).title}</h3>
+            <small>
+              {design.style} · {design.material}
+            </small>
+          </div>
         </div>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (!text.trim() || busy) return;
-            lock(true);
-            const message = {
-              id: newId(),
-              text: text.trim(),
-              partner,
-              at: Date.now(),
-            };
-            try {
-              const next = await commit((data) => {
-                if (
-                  !available(data, primaryMaker) ||
-                  data.platform?.created !== c.platform?.created
-                )
-                  return data;
-                const existing = data.consults?.find(
-                  (t) => t.concept.id === id,
-                );
-                if (!existing && (partner || !!thread)) return data;
-                const messages = [...(existing?.messages ?? []), message];
-                return {
-                  ...markRead(data, partner, unread),
-                  consults: [
-                    { concept: design, messages },
-                    ...(data.consults?.filter((t) => t.concept.id !== id) ??
-                      []),
-                  ],
-                };
-              });
-              if (next.consults?.[0]?.messages.at(-1)?.id === message.id)
-                set("");
-              else notify("Periksa ketersediaan mitra dan status konsultasi.");
-            } finally {
-              lock(false);
-            }
-          }}
-        >
-          <input
-            placeholder="Tulis pertanyaan…"
-            aria-label="Pesan konsultasi"
-            maxLength={500}
-            disabled={busy}
-            value={text}
-            onFocus={() => {
-              if (unread.length)
-                void commit((data) => markRead(data, partner, unread));
-            }}
-            onChange={(e) => set(e.target.value)}
+        {job && event && (
+          <Link className={styles.update} href={to("order", job.id)}>
+            <strong>
+              {labels[job.status]} · {dateLabel(event.at)}
+            </strong>
+            {event.note && job.status !== "paid" && <span>{event.note}</span>}
+            {job.specs?.at(-1) && <span>{job.specs.at(-1)?.notes}</span>}
+            <b>
+              {job.status === "inspection" && !partner
+                ? "Tinjau Pre-Cutting Check"
+                : "Detail pesanan"}{" "}
+              →
+            </b>
+          </Link>
+        )}
+        <details className="rw-fold">
+          <summary>Brief & Tech-Pack</summary>
+          <small className="micro">ID desain · {design.id}</small>
+          <div className={styles.originals}>
+            {design.photos.map((photo, i) => (
+              <Attachment key={i} photo={photo} />
+            ))}
+          </div>
+          {job ? (
+            <Pattern order={job} />
+          ) : (
+            <Sheet c={design} size={c.measurements} />
+          )}
+          {partner && job && !["paid", "rejected"].includes(job.status) && (
+            <Link className="text-action" href={path("tech", job.id)}>
+              Buka Tech-Pack mitra
+            </Link>
+          )}
+        </details>
+        <section className={styles.thread}>
+          <h3>
+            {partner ? c.name : maker} · {job ? "Pesanan" : "Konsultasi"}
+          </h3>
+          <Conversation
+            key={id}
+            order={job}
+            concept={design}
+            messages={job?.messages ?? thread?.messages ?? []}
+            partner={partner}
           />
-          <button disabled={busy || !text.trim()}>Kirim pesan</button>
-        </form>
-      </section>
-      <p className="hint">
-        Desain terlampir otomatis. Percakapan akan dilanjutkan di chat setelah
-        pembayaran ke {maker}.
-      </p>
-      {!partner && (
+        </section>
+      </div>
+      {!job && (
+        <p className="hint">
+          Konsultasi berlanjut di chat pesanan setelah pembayaran ke {maker}.
+        </p>
+      )}
+      {!job && !partner && (
         <Link
           className="action"
-          href={route("maker", primaryMaker) + "&concept=" + id}
+          href={
+            route("maker", primaryMaker) + "&concept=" + encodeURIComponent(id)
+          }
         >
           Lanjutkan pemesanan
         </Link>
       )}
-      {thread && (
+      {(thread || job) && (
         <Link
           className="text-action"
-          href={partner ? route("consult", id) : path("consult", id)}
+          href={(partner ? route : path)(job ? "chat" : "consult", id)}
         >
-          Lihat sisi {partner ? "Buyer" : maker}
+          Lihat sisi {other}
         </Link>
       )}
     </>

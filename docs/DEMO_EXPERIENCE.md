@@ -37,3 +37,7 @@ Buka /admin pada origin yang sama. Cari RW-105 dengan Ctrl+K atau ⌘K, lalu set
 ## Studio & Tech-Pack · 06.1
 
 Kemeja batik dan kaos polos adalah contoh lokal hasil ImageGen. Dari hasil desain, buka konsultasi Studio Perca. Chat berpindah ke pesanan setelah pembayaran simulasi. Mitra dapat mengoreksi Tech-Pack hingga pemeriksaan dikirim. Buyer menyetujui versi yang diajukan atau meminta revisi. Skema depan, belakang dan panel hanya acuan. Unduhan HTML menyertakan foto. Gunakan Cetak untuk PDF.
+
+## Pesanan & chat · 06.2
+
+Percakapan merujuk pada desain selama konsultasi dan berpindah ke pesanan saat checkout dengan Studio Perca. Catatan progres muncul pada tahap yang aktif saat dikirim. Persetujuan dan revisi tetap dilakukan dari detail pesanan.

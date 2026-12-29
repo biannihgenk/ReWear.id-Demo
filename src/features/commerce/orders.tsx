@@ -1,3 +1,6 @@
+import { Milestones, Estimate, Timeline, MakerSummary } from "./journey";
+import styles from "./journey.module.css";
+import { Attachment } from "./chat";
 import { Pattern } from "../partner/tech";
 import { Chat } from "../commerce/chat";
 import { conceptInfo } from "@/domain/platform";
@@ -6,7 +9,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/controls";
 import { rupiah } from "@/data/catalog";
 import {
-  closed,
   buyerOrders,
   primaryMaker,
   makerName,
@@ -18,80 +20,18 @@ import {
   type Order,
   type Status,
 } from "@/domain/commerce";
-import { Art, Empty, Heading, route, Save } from "../buyer/shared";
-import { Check, Star, CaretRight } from "../buyer/icons";
+import { Art, Empty, route, Save } from "../buyer/shared";
+import { Star, CaretRight } from "../buyer/icons";
 import {
   Breakdown,
   Confirm,
   dateLabel,
   GarmentPair,
   orderNumber,
-  OrderRow,
   Specifications,
   useCommerce,
 } from "./common";
 
-export function Orders() {
-  const { c, state } = useCommerce();
-  const [filter, setFilter] = useState("Semua");
-  const list = buyerOrders(c).filter(
-    (o) =>
-      filter === "Semua" ||
-      (filter === "Selesai"
-        ? o.status === "completed"
-        : filter === "Dibatalkan"
-          ? !!o.refund
-          : !closed(o)),
-  );
-  return (
-    <>
-      <div className="chips">
-        {["Semua", "Berjalan", "Selesai", "Dibatalkan"].map((label) => (
-          <button
-            key={label}
-            aria-pressed={filter === label}
-            onClick={() => setFilter(label)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {filter === "Semua" &&
-        c.drafts.map((d) => {
-          const design = state.history.find((item) => item.id === d.conceptId);
-          return (
-            design && (
-              <Link
-                key={d.id}
-                className="resume"
-                href={route("checkout", d.id)}
-              >
-                <Art snapshot={design} id={design.design} />
-                <span>
-                  <strong>Lanjutkan pembayaran</strong>
-                  {makerName(c, d.makerId)} · {conceptInfo(design)?.title}
-                </span>
-              </Link>
-            )
-          );
-        })}
-      {list.map((o) => (
-        <OrderRow order={o} key={o.id} />
-      ))}
-      {!list.length && (filter !== "Semua" || !c.drafts.length) && (
-        <div className="empty">
-          <Art id="empty-bag" />
-          <p>
-            Belum ada pesanan {filter === "Semua" ? "" : filter.toLowerCase()}.
-          </p>
-          <Link className="action" href={route("makers")}>
-            Jelajahi penjahit
-          </Link>
-        </div>
-      )}
-    </>
-  );
-}
 const steps: Partial<Record<Status, string>> = {
   accepted: "Validasi kelayakan desain",
   received: "Konfirmasi kain diterima",
@@ -372,23 +312,9 @@ export function Tracking({ id }: { id: string }) {
       </Empty>
     );
   const done = o.status === "completed";
-  const image = (
-    {
-      inspection: "check",
-      approved: "check",
-      cutting: "check",
-      sewing:
-        (
-          { Katun: "cotton", Tenun: "tenun", Denim: "denim" } as Record<
-            string,
-            string
-          >
-        )[o.concept.material] ?? "stitch",
-      shipping: "parcel",
-      ready: "parcel",
-      delivered: "parcel",
-    } as Partial<Record<Status, string>>
-  )[o.status];
+  const latest = o.events.at(-1)!;
+  const doc = o.messages?.findLast((m) => m.progress);
+  const version = (o.specs?.length ?? 0) + 1;
   return (
     <>
       <div className="section-head">
@@ -400,19 +326,26 @@ export function Tracking({ id }: { id: string }) {
         </div>
         <Save id={o.concept.id} title={conceptInfo(o.concept).title} />
       </div>
-      {done || o.status === "inspection" ? (
-        <GarmentPair concept={o.concept} final={done} />
-      ) : (
-        <div className="status-photo">
-          <Art
-            snapshot={o.concept}
-            id={o.concept.design}
-            alt={conceptInfo(o.concept)?.title}
-          />
-          {image && <Art id={image} />}
+      <div className={styles.activity}>
+        <strong>
+          {conceptInfo(o.concept).title} · Desain v{o.concept.edition ?? 1}
+        </strong>
+        <small>
+          {dateLabel(latest.at)} · Spesifikasi v{version}
+        </small>
+        <Milestones order={o} />
+        <p>{instructions[o.status]}</p>
+        <Estimate order={o} />
+      </div>
+      {doc && (
+        <div className={styles.activity}>
+          <small>
+            Dokumentasi · {labels[doc.progress!]} · {dateLabel(doc.at)}
+          </small>
+          <p>{doc.text}</p>
+          {doc.photo && <Attachment photo={doc.photo} />}
         </div>
       )}
-      <p>{instructions[o.status]}</p>
       <Chat order={o} />
       {o.refund && (
         <blockquote>
@@ -427,41 +360,48 @@ export function Tracking({ id }: { id: string }) {
       ) : (
         <Actions key={o.events.length} order={o} />
       )}
-      {o.status !== "paid" && (
-        <details className="rw-fold">
-          <summary>Tech-Pack · v{(o.specs?.length ?? 0) + 1}</summary>
-          <Pattern order={o} />
-        </details>
-      )}
-      <Heading>Perjalanan pesanan</Heading>
-      <ol className="timeline">
-        {o.events
-          .slice()
-          .reverse()
-          .map((event, i) => (
-            <li key={i}>
-              <Check weight="bold" aria-hidden />
-              <div>
-                <strong>{labels[event.status]}</strong>
-                <small>
-                  {dateLabel(event.at)} ·{" "}
-                  {event.actor === "buyer" ? "Kamu" : "Mitra (simulasi)"}
-                </small>
-                {event.note && <p>{event.note}</p>}
-              </div>
-            </li>
-          ))}
-      </ol>
+      <Timeline order={o} />
       <details>
-        <summary>Spesifikasi dan pembayaran</summary>
-        <Specifications concept={o.concept} measurements={o.measurements} />
+        <summary>Desain & spesifikasi</summary>
+        <GarmentPair concept={o.concept} final={done} />
+        <Specifications
+          concept={o.concept}
+          measurements={o.measurements}
+          paired
+        />
         {o.note && <p>Catatan · {o.note}</p>}
+      </details>
+      <details className="rw-fold">
+        <summary>
+          Tech-Pack · v{version}
+          {o.events.some((e) => e.status === "approved") ? " · Disetujui" : ""}
+        </summary>
+        <Pattern order={o} />
+      </details>
+      <details>
+        <summary>Transaksi · {rupiah(o.payment.amount)}</summary>
         <p>
           {o.handover === "direct" ? "Antar dan ambil sendiri" : "Kurir lokal"}{" "}
-          · {o.refund ? "Dikembalikan" : "Lunas"} (simulasi)
+          · Simulasi
         </p>
         <Breakdown price={o.quote} />
+        <p>
+          {o.payment.id} · Lunas · {dateLabel(o.payment.at)}
+        </p>
+        <p>
+          {o.refund
+            ? "Dana dikembalikan · " +
+              rupiah(o.refund.amount) +
+              " · " +
+              dateLabel(o.refund.at)
+            : o.settlement
+              ? "Escrow dicairkan · " + dateLabel(o.settlement.at)
+              : o.status === "paid"
+                ? "Menunggu validasi mitra"
+                : "Escrow tertahan hingga konfirmasi penerimaan"}
+        </p>
       </details>
+      <MakerSummary order={o} />
       <Link className="text-action" href={route("help", o.id)}>
         Bantuan pesanan ini
       </Link>

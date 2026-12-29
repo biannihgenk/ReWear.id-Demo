@@ -1,3 +1,4 @@
+import { seedConversations } from "./conversations.ts";
 import {
   initialBuyer,
   restoreBuyer,
@@ -266,7 +267,7 @@ function example(base: Commerce, index: number, now: number): Order {
       },
       {
         id: order.id + "-chat2",
-        at: at + 300000,
+        at: finalAt,
         partner: true,
         text: "Baik, silakan periksa rancangan sebelum kami potong.",
       },
@@ -282,7 +283,8 @@ function example(base: Commerce, index: number, now: number): Order {
 }
 import { initializePlatform } from "./platform-seed.ts";
 export function ecosystem(raw: unknown, now: number) {
-  return initializePlatform(restoreBusiness(raw, now), now);
+  const state = initializePlatform(restoreBusiness(raw, now), now);
+  return state && seedConversations(state, now);
 }
 function restoreBusiness(raw: unknown, now: number): Buyer | null {
   const existing = restoreBuyer(raw);

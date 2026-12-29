@@ -34,3 +34,7 @@ Satu snapshot IndexedDB menyimpan aktivitas Nara dan Studio Perca. Migrasi menam
 ## Phase 05 · Paket demo
 
 Free memiliki 5 kredit. Premium meneruskan hak Plus dengan 20 kredit dan Ultra tidak membatasi penggunaan. Nominal aktivasi Rp25.000 dan Rp50.000 adalah asumsi simulasi dalam `src/config/business.ts`. Tidak ada tagihan otomatis. Aktivasi dan penjualan awal merupakan data fiktif. Pergantian peran bukan autentikasi.
+
+## Percakapan · 06.2
+
+Simpan foto JPEG, ID pesan yang dibalas dan tahap dokumentasi bersama pesan di IndexedDB. Kotak masuk serta linimasa membaca data yang sama. Migrasi satu kali mempertahankan percakapan lama dan tidak menambah transaksi.

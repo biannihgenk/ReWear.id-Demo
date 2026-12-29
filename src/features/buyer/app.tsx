@@ -1,4 +1,5 @@
 "use client";
+import { Messages } from "../commerce/messages";
 import { Consult } from "../commerce/consult";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -7,7 +8,8 @@ import { BrandLink } from "@/components/layouts/app-frame";
 import { BuyerProvider, useBuyer } from "./state";
 import { route, useMakerParam } from "./shared";
 import { Marketplace } from "../commerce/market";
-import { Orders, Tracking } from "../commerce/orders";
+import { Orders } from "../commerce/order-list";
+import { Tracking } from "../commerce/orders";
 import { CheckoutPage } from "../commerce/checkout";
 import { Settings, Help, Rewards } from "../commerce/account";
 import { currentPlan, paused } from "@/domain/platform";
@@ -39,6 +41,8 @@ const titles = {
   home: "Beranda",
   discover: "Inspirasi",
   detail: "Detail template",
+  messages: "Percakapan",
+  chat: "Chat pesanan",
   consult: "Konsultasi",
   studio: "Studio AI",
   saved: "Koleksi",
@@ -66,6 +70,10 @@ function Content({ view, id }: { view: View; id: string }) {
       return <Catalog />;
     case "detail":
       return <Detail id={id} />;
+    case "chat":
+      return <Consult key={id} id={id} chat />;
+    case "messages":
+      return <Messages />;
     case "consult":
       return <Consult id={id} />;
     case "studio":
@@ -116,6 +124,8 @@ function Shell() {
         maker: "home",
         settings: "profile",
         rewards: "profile",
+        messages: "profile",
+        chat: "profile",
         inbox: "profile",
         help: "profile",
         orders: "profile",
@@ -167,6 +177,8 @@ function Shell() {
     if (view === "help" && id) return route("order", id);
     if (["rewards", "settings", "orders", "help", "inbox"].includes(view))
       return route("profile");
+    if (view === "chat") return route("messages");
+    if (view === "messages") return route("orders");
     if (view === "consult") return route("result", id);
     if (view === "result") return route("history");
     if (view === "credits" && params.get("from") === "studio")

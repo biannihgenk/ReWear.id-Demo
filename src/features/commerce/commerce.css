@@ -550,3 +550,6 @@
 .buyer .greeting a {
   flex: none;
 }
+.buyer.portal main:has(input[aria-label="Pesan chat"]:focus) .purchase {
+  visibility: hidden;
+}

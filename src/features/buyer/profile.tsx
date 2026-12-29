@@ -1,3 +1,5 @@
+import { ChatCircleTextIcon } from "@phosphor-icons/react/dist/csr/ChatCircleText";
+import { conversations } from "@/domain/chat";
 import { newId } from "@/domain/id";
 import { conceptInfo } from "@/domain/platform";
 import { notices } from "@/domain/notices";
@@ -34,6 +36,12 @@ export function Account() {
       Gear,
     ],
     ["Pesanan", buyerOrders(c).length, "orders", Package],
+    [
+      "Percakapan",
+      conversations(c, false).reduce((n, t) => n + t.count, 0) + " baru",
+      "messages",
+      ChatCircleTextIcon,
+    ],
     ["Notifikasi", unread + " baru", "inbox", Bell],
     ["Eco-Points", balance(c), "rewards", Leaf],
     [

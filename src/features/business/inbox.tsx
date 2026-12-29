@@ -1,3 +1,4 @@
+import { MessagesLink } from "../commerce/messages";
 import { markRead } from "@/domain/chat";
 import { orderCode } from "@/domain/commerce";
 import { useRouter } from "next/navigation";
@@ -17,6 +18,7 @@ export function Inbox({ partner = false }: { partner?: boolean }) {
   }
   return (
     <>
+      <MessagesLink partner={partner} />
       <Button
         variant="quiet"
         disabled={entries.every((e) => read.includes(e.key))}
@@ -30,6 +32,10 @@ export function Inbox({ partner = false }: { partner?: boolean }) {
           className="message"
           onClick={async () => {
             await mark([e.key]);
+            if (e.chat) {
+              router.push((partner ? path : route)("chat", e.orderId));
+              return;
+            }
             if (e.consult) {
               router.push(
                 partner

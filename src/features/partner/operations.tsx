@@ -13,11 +13,11 @@ import {
   type Status,
 } from "@/domain/commerce";
 import { Heading, route } from "../buyer/shared";
-import { Check, CaretRight } from "../buyer/icons";
+import { Timeline } from "../commerce/journey";
+import { CaretRight } from "../buyer/icons";
 import {
   Breakdown,
   Confirm,
-  dateLabel,
   GarmentPair,
   orderNumber,
   Specifications,
@@ -207,25 +207,7 @@ export function Detail({ order: o }: { order: Order }) {
           </small>
         </div>
       )}
-      <Heading>Progres pesanan</Heading>
-      <ol className="timeline">
-        {o.events
-          .slice()
-          .reverse()
-          .map((event, i) => (
-            <li key={i}>
-              <Check weight="bold" />
-              <div>
-                <strong>{labels[event.status]}</strong>
-                <small>
-                  {dateLabel(event.at)} ·{" "}
-                  {event.actor === "buyer" ? "Buyer" : "Mitra"}
-                </small>
-                {event.note && <p>{event.note}</p>}
-              </div>
-            </li>
-          ))}
-      </ol>
+      <Timeline order={o} />
       <Progress order={o} />
     </>
   );

@@ -12,6 +12,7 @@ type Notice = {
   title: string;
   image: string;
   orderId: string;
+  chat?: boolean;
   consult?: string;
   ticket?: string;
   transaction?: string;
@@ -48,7 +49,11 @@ export function notices(c: Commerce, partner = false) {
           ...base,
           key: m.id,
           at: m.at,
-          title: "Pesan baru · " + m.text.slice(0, 45),
+          chat: true,
+          title:
+            (m.progress ? labels[m.progress] + " · " : "Pesan baru · ") +
+            (m.photo ? "Foto · " : "") +
+            m.text.slice(0, 45),
         });
     if (partner) {
       o.events.forEach((e, i) => {

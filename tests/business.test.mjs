@@ -40,12 +40,21 @@ test("Nara and Studio Perca share nine jobs, other customers retain their own or
   assert.equal(shared.length, 9);
   for (const status of ["paid", "inspection", "sewing", "completed"])
     assert.ok(shared.some((o) => o.status === status));
+  const isConsult = (e) =>
+    !e.orderId &&
+    c.consults?.some(
+      (t) =>
+        t.concept.id === e.consult && t.messages.some((m) => m.id === e.key),
+    );
   assert.ok(
-    notices(c).every((e) => buyerOrders(c).some((o) => o.id === e.orderId)),
+    notices(c).every(
+      (e) => isConsult(e) || buyerOrders(c).some((o) => o.id === e.orderId),
+    ),
   );
   assert.ok(
     notices(c, true).every(
       (e) =>
+        isConsult(e) ||
         e.transaction ||
         makerOrders(c, primaryMaker).some((o) => o.id === e.orderId),
     ),

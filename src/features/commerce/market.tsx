@@ -282,6 +282,11 @@ export function Marketplace({ id }: { id: string }) {
         Coba dua peran dengan {studio.name}. Mitra lain memakai simulasi
         bantuan. Sponsor menandai promosi berbayar.
       </p>
+      {design && available(c, primaryMaker) && (
+        <Link className="text-action" href={route("consult", design.id)}>
+          Konsultasi desain dengan {studio.name}
+        </Link>
+      )}
       {items.map((m) => (
         <MakerRow key={m.id} maker={m} concept={design} />
       ))}
@@ -438,6 +443,11 @@ function MakerProfile({
         <p className="hint">
           Buat satu konsep di Studio untuk memesan jasa {maker.name}.
         </p>
+      )}
+      {primary && design && available(c, primaryMaker) && (
+        <Link className="text-action" href={route("consult", design.id)}>
+          Konsultasi desain dengan {maker.name}
+        </Link>
       )}
       <Heading>Ulasan pelanggan</Heading>
       <Reviews makerId={maker.id} />

@@ -1,6 +1,6 @@
 # ReWear.id · Buyer & Fashion Maker
 
-Phase 06.1 menghubungkan Administrator, Fashion Maker dan Buyer dalam satu simulasi di browser yang sama. Buyer menghubungkan desain Studio dengan pencarian mitra, checkout, persetujuan pola, pelacakan, ulasan dan Eco-Points. Semua transaksi dan tindakan penjahit dalam Buyer berupa simulasi lokal.
+Phase 06.2 menghubungkan Administrator, Fashion Maker dan Buyer dalam satu simulasi di browser yang sama. Buyer menghubungkan desain Studio dengan pencarian mitra, checkout, persetujuan pola, pelacakan, ulasan dan Eco-Points. Semua transaksi dan tindakan penjahit dalam Buyer berupa simulasi lokal.
 
 ## Menjalankan secara lokal
 
@@ -93,3 +93,7 @@ Buka [/admin](http://127.0.0.1:3000/admin) pada tab lain untuk memantau pesanan 
 Jalankan `npm run dev` dan buka /buyer?view=studio. Konsep lokal berfungsi tanpa kunci. Untuk Analisis Gemini, gunakan GEMINI_API_KEY di lingkungan server atau .env.local yang diabaikan Git. Mulai ulang server setelah konfigurasi berubah. Unggah 1–4 foto atau pilih pakaian contoh. Mode Gemini mengirim satu kisi berisi semua foto terpilih dan preferensi ke Google. Sketsa SVG dan referensi katalog berlabel terpisah. Desain siap coba tidak memanggil Gemini atau mengurangi kredit. Lanjutkan ke Studio Perca untuk chat dua arah di detail pesanan.
 
 `npm run test:studio` memakai mock. Argumen `-- --live-analysis` mengirim satu foto uji ke Google dan hanya boleh dijalankan dengan izin. Endpoint lokal membatasi tiga keberhasilan per proses server untuk semua tab dan browser, satu permintaan aktif dan delapan percobaan per menit. Reset demo tidak menghapus batas server. Restart atau instans baru memulai hitungan baru. Simpan mode gambar berbayar nonaktif. Sebelum pembukaan publik, terapkan pembatasan kuota proyek, autentikasi dan limit persisten lintas instans. Kode akses server hanya untuk demo terbatas.
+
+## Pesanan & komunikasi · 06.2
+
+Buka Pesanan → Percakapan sebagai Buyer atau Studio Perca. Coba RW-105 untuk persetujuan pola dan RW-106 untuk dokumentasi produksi. Pilih **Bagikan progres** sebelum mengirim foto atau catatan ke linimasa. Uji alur dengan `npm run test:communication` saat server lokal aktif. Pesan dan foto hanya tersedia pada browser dan origin yang sama.

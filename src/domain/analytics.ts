@@ -253,7 +253,14 @@ export function activity(c: Commerce) {
         at: m.at,
         entity: "orders",
         ref: o.id,
-        title: orderCode(o.id) + " · Pesan " + (m.partner ? "mitra" : "Buyer"),
+        title:
+          orderCode(o.id) +
+          " · " +
+          (m.progress
+            ? "Progres · " + labels[m.progress]
+            : m.partner
+              ? "Pesan mitra"
+              : "Pesan Buyer"),
       });
     if (!o.review) continue;
     events.push({

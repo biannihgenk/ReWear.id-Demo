@@ -21,7 +21,8 @@
     "test:buyer": "node tests/buyer-flow.mjs",
     "test:admin": "node tests/admin-flow.mjs",
     "test:studio": "node tests/studio-flow.mjs",
-    "test:atelier": "node tests/atelier-flow.mjs && node tests/atelier-flow.mjs --cache"
+    "test:atelier": "node tests/atelier-flow.mjs && node tests/atelier-flow.mjs --cache",
+    "test:communication": "node tests/communication-flow.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5",

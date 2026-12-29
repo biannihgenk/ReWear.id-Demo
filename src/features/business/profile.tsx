@@ -80,6 +80,7 @@ export function Profile() {
         Portofolio
       </Heading>
       <Gallery edit />
+      <Jump to={path("messages")} label="Percakapan" />
       <Jump to={path("reviews")} label="Ulasan pelanggan" />
       <Jump to={path("growth")} label="Promosi & performa" />
       <Jump to={path("tickets")} label="Garansi & keluhan" />

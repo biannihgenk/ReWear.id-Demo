@@ -63,28 +63,50 @@ export type Review = {
   at: number;
 };
 export type Message = {
+  photo?: Photo;
+  reply?: string;
+  progress?: Status;
   id: string;
   at: number;
   partner: boolean;
   text: string;
 };
-export function validMessages(messages: Message[] | undefined) {
+function validAttachment(photo: Photo) {
+  if (!photo || typeof photo.name !== "string") return false;
+  const { source } = photo;
+  if (typeof source === "string")
+    return ["check", "stitch", "parcel"].includes(source);
   return (
-    messages === undefined ||
-    (Array.isArray(messages) &&
-      messages.every(
-        (m) =>
-          m &&
-          typeof m.id === "string" &&
-          !!m.id &&
-          typeof m.partner === "boolean" &&
-          Number.isSafeInteger(m.at) &&
-          typeof m.text === "string" &&
-          !!m.text.trim() &&
-          m.text.length <= 500,
-      ) &&
-      new Set(messages.map((m) => m.id)).size === messages.length)
+    source instanceof Blob &&
+    source.type === "image/jpeg" &&
+    source.size > 0 &&
+    source.size <= 8 * 1024 * 1024
   );
+}
+export function validMessages(messages: Message[] | undefined) {
+  if (messages === undefined) return true;
+  if (!Array.isArray(messages)) return false;
+  const ids = new Set<string>();
+  for (const m of messages) {
+    if (
+      !m ||
+      typeof m.id !== "string" ||
+      !m.id ||
+      ids.has(m.id) ||
+      typeof m.partner !== "boolean" ||
+      !Number.isSafeInteger(m.at) ||
+      typeof m.text !== "string" ||
+      !m.text.trim() ||
+      m.text.length > 500 ||
+      (m.reply !== undefined && !ids.has(m.reply)) ||
+      (m.progress !== undefined &&
+        (!m.partner || !Object.hasOwn(labels, m.progress))) ||
+      (m.photo !== undefined && !validAttachment(m.photo))
+    )
+      return false;
+    ids.add(m.id);
+  }
+  return true;
 }
 export type Order = Checkout & {
   buyerId: string;
@@ -97,6 +119,7 @@ export type Order = Checkout & {
   payment: { id: string; amount: number; at: number; simulated: true };
   specs?: Adjustment[];
   qc?: string[];
+  qcAt?: number;
   messages?: Message[];
   events: OrderEvent[];
   status: Status;
@@ -124,6 +147,7 @@ export type Ticket = {
   at: number;
 };
 export type Commerce = {
+  communicationVersion?: 1;
   consults?: { concept: Concept; messages: Message[] }[];
   business?: Business;
   platform?: Platform;
@@ -445,6 +469,7 @@ function validOrder(o: Order) {
     (!o.specs || (Array.isArray(o.specs) && o.specs.every(validAdjustment))) &&
     (!o.qc ||
       (Array.isArray(o.qc) && o.qc.every((v) => typeof v === "string"))) &&
+    (o.qcAt === undefined || Number.isSafeInteger(o.qcAt)) &&
     validMessages(o.messages) &&
     validCheckout(o) &&
     o.concept?.id === o.conceptId &&

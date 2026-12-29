@@ -1,5 +1,6 @@
 "use client";
-import { Consult, Consultations } from "../commerce/consult";
+import { Messages, MessagesLink } from "../commerce/messages";
+import { Consult } from "../commerce/consult";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -51,6 +52,9 @@ function Portal() {
     tickets: "profile",
     transaction: "wallet",
     guide: "profile",
+    messages: "orders",
+    chat: "messages",
+    consult: "messages",
     order: "orders",
     tech: "order",
     check: "order",
@@ -61,7 +65,9 @@ function Portal() {
       ? "profile"
       : screen === "transaction"
         ? "wallet"
-        : ["tech", "check", "order"].includes(screen)
+        : ["messages", "chat", "consult", "tech", "check", "order"].includes(
+              screen,
+            )
           ? "orders"
           : screen;
   useEffect(() => {
@@ -70,12 +76,16 @@ function Portal() {
   }, [screen, id]);
   function content() {
     switch (screen) {
+      case "messages":
+        return <Messages partner />;
+      case "chat":
+        return <Consult key={id} id={id} partner chat />;
       case "consult":
         return <Consult id={id} partner />;
       case "home":
         return (
           <>
-            <Consultations />
+            <MessagesLink partner />
             <Dashboard maker={maker} orders={orders} />
           </>
         );

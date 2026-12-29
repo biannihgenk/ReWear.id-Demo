@@ -1,0 +1,185 @@
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 1px;
+  border-radius: 1.25rem;
+  background: var(--color-secondary);
+  color: white;
+  overflow: hidden;
+  margin: 0.5rem auto 0.8rem;
+}
+.stats button {
+  background: var(--color-primary);
+  padding: 0.85rem 0.1rem;
+  font-weight: 650;
+  font-size: clamp(0.74rem, 3vw, 0.85rem);
+}
+.stats button[aria-pressed="true"] {
+  background: var(--color-secondary);
+}
+.stats strong {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+.stats button:last-child strong {
+  color: var(--color-gold);
+}
+.card {
+  position: relative;
+  margin: 0.6rem 0 0.85rem;
+  border: 1px solid var(--color-line);
+  border-radius: 1.2rem;
+  box-shadow: 0 3px 10px #194f4505;
+  background: var(--color-surface);
+}
+.detail {
+  display: block;
+  padding: 0.88rem;
+}
+.detail header,
+.detail footer,
+.detail footer b,
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+.detail header,
+.detail footer {
+  font-size: 0.82rem;
+  flex-wrap: wrap;
+}
+.item {
+  margin: 0.7rem 0;
+  gap: 0.75rem;
+  justify-content: flex-start;
+}
+.card:has(.quick) .item {
+  padding-right: 2.6rem;
+}
+.item > img,
+.item > svg {
+  width: 3.8rem;
+  height: 4.4rem;
+  border-radius: 0.8rem;
+  object-fit: cover;
+  flex: none;
+}
+.item small,
+.item strong {
+  display: block;
+  margin-top: 0.12rem;
+  font-size: 0.79rem;
+}
+.item strong {
+  color: var(--color-secondary);
+}
+.card[data-response="true"] .item strong {
+  color: var(--color-warning);
+  background: var(--color-honey);
+  padding: 0.16rem 0.42rem;
+  border-radius: 0.45rem;
+  width: fit-content;
+}
+.quick {
+  position: absolute;
+  right: 0.5rem;
+  top: 3.75rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-mint);
+  color: var(--color-primary);
+}
+.quick i {
+  position: absolute;
+  right: -1px;
+  top: -4px;
+  color: white;
+  background: var(--color-primary);
+  border-radius: 1rem;
+  min-width: 1.2rem;
+  text-align: center;
+  font-weight: 750;
+  line-height: 1.2rem;
+  font-style: normal;
+  font-size: 0.75rem;
+}
+.track {
+  display: flex;
+  gap: 3px;
+  margin: 0.85rem 0;
+}
+.track i {
+  flex: 1;
+  height: 4px;
+  border-radius: 0.35rem;
+  background: var(--color-line);
+}
+.track i[data-done="true"] {
+  background: var(--color-secondary);
+}
+.detail footer b {
+  margin-left: auto;
+  color: var(--color-primary);
+}
+.history summary small {
+  font-weight: 500;
+  color: var(--color-muted);
+  margin-left: 0.25rem;
+}
+.history ol {
+  padding: 1rem 0 0 0.5rem;
+}
+.history li {
+  position: relative;
+  border-left: 2px solid var(--color-line);
+  padding: 0 0 1.2rem 1.25rem;
+  overflow-wrap: anywhere;
+}
+.history li:last-child {
+  border-color: transparent;
+  padding-bottom: 0.25rem;
+}
+.history li::before {
+  content: "";
+  position: absolute;
+  width: 0.8rem;
+  height: 0.8rem;
+  top: 0.32rem;
+  left: -0.46rem;
+  border-radius: 100%;
+  background: var(--color-secondary);
+  box-shadow: 0 0 0 4px var(--color-mint);
+}
+.history li:first-child::before {
+  background: var(--color-gold);
+  box-shadow: 0 0 0 4px var(--color-honey);
+}
+.history li strong,
+.history small {
+  display: block;
+}
+.history small,
+.activity small {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+.activity {
+  background: var(--color-mint);
+  color: var(--color-primary);
+  border-radius: 1.1rem;
+  padding: 1rem;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+.activity strong {
+  display: block;
+}
+.activity p {
+  margin: 0.4rem 0;
+}

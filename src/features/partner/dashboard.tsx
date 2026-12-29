@@ -1,3 +1,5 @@
+import { unread } from "@/domain/chat";
+import { MessagesLink } from "../commerce/messages";
 import { curationLabels, platform } from "@/domain/platform";
 import { business, wallet, ticketStatus } from "@/domain/business";
 
@@ -23,12 +25,15 @@ import { Badge, Jump, path, Scene, titleOf } from "./shared";
 
 type Props = { maker: Maker; orders: Order[] };
 export function Row({ order: o }: { order: Order }) {
+  const { c } = useCommerce();
+  const count = unread(c, true, o.messages ?? []).length;
   return (
     <Link href={path("order", o.id)} className="p-row">
       <Art snapshot={o.concept} id={o.concept.design} />
       <div>
         <small>
           {orderNumber(o)} · {o.buyerName ?? "Buyer"}
+          {count > 0 && <strong> · {count} pesan baru</strong>}
         </small>
         <h3>{titleOf(o)}</h3>
         <p>
@@ -189,6 +194,10 @@ const filters = {
   new: "Masuk",
   work: "Dikerjakan",
   active: "Aktif",
+  attention: "Perlu tindakan",
+  waiting: "Menunggu Buyer",
+  production: "Produksi",
+  done: "Selesai",
   closed: "Riwayat",
 };
 export function OrderList({ orders }: Props) {
@@ -198,6 +207,12 @@ export function OrderList({ orders }: Props) {
   const [query, setQuery] = useState("");
   const rows = orders.filter((o) => {
     if (
+      (tab === "attention" && !needsWork(o)) ||
+      (tab === "waiting" &&
+        !["inspection", "cancelPending", "delivered"].includes(o.status)) ||
+      (tab === "production" &&
+        !["approved", "cutting", "sewing", "packing"].includes(o.status)) ||
+      (tab === "done" && o.status !== "completed") ||
       (tab === "new" && o.status !== "paid") ||
       (tab === "work" && (o.status === "paid" || closed(o))) ||
       (tab === "active" && closed(o)) ||
@@ -211,6 +226,7 @@ export function OrderList({ orders }: Props) {
   });
   return (
     <>
+      <MessagesLink partner />
       <div className="search">
         <MagnifyingGlass size={20} />
         <input

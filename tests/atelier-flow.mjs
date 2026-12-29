@@ -149,10 +149,16 @@ try {
       await tap("Kirim pesan");
       await see(new RegExp(text));
     }
+    await p
+      .getByLabel("Foto percakapan")
+      .setInputFiles("public/buyer/jeans.webp");
+    await p.getByRole("button", { name: "Hapus lampiran" }).waitFor();
     await message("Perkuat alas tas");
     await go("Lihat sisi Studio Perca");
     await p.waitForURL("**/partner?view=consult*");
     await see("Nara · Konsultasi");
+    await tap("Perbesar Foto konsultasi");
+    await tap("Tutup foto");
     await message("Saya lapisi dua kali");
     await go("Lihat sisi Buyer");
     await p.waitForURL("**/buyer?view=consult*");
@@ -166,6 +172,8 @@ try {
       .first()
       .click();
     await see(/Saya lapisi dua kali/);
+    await tap("Perbesar Foto konsultasi");
+    await tap("Tutup foto");
     await go("Lanjut di Studio Perca");
     await tap("Terima & buka Tech-Pack");
     await tap("Terima pesanan");
