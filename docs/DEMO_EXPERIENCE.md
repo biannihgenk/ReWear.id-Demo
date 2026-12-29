@@ -14,7 +14,7 @@ Nara dan Studio Perca langsung aktif sesuai pilihan peran. Data awal berisi 12 i
 ## Buyer · Phase 03A
 
 - Beranda menampilkan pilihan berdasarkan konsep terakhir. Inspirasi memuat pencarian, kategori, harga, gaya dan detail desain. Simulasi pembukaan premium memberi akses sekali dan menyimpan template.
-- Studio menerima 1–4 foto JPG, PNG atau WebP hingga 8 MB per foto dan menyediakan tiga contoh pakaian. Mode template menampilkan referensi terpilih. Mode manual mencocokkan kata kunci, gaya dan bahan ke katalog gratis. Foto tidak dianalisis. Arahan dicatat bersama konsep. Satu konsep memakai satu kredit. Nara mulai dengan sembilan kredit tersisa pada paket Plus. Harga dan kuota hanya data contoh.
+- Studio menerima 1–4 foto JPG, PNG atau WebP hingga 8 MB per foto dan menyediakan delapan contoh pakaian. Lima desain kurasi dapat dibuka tanpa kredit. Mode lokal meminta konfirmasi isi foto unggahan. Mode Analisis Gemini memeriksa semua foto dalam satu kisi dan menyimpan rekomendasi untuk digunakan kembali. Arahan dicatat bersama konsep. Satu konsep memakai satu kredit. Nara mulai dengan sembilan kredit tersisa pada paket Plus. Harga dan kuota hanya data contoh.
 - IndexedDB `rewear.demo.buyer` menyimpan draf, salinan foto lokal berukuran maksimal 960 px, hak akses, favorit, saldo dan riwayat. Pencatatan konsep dan debit kredit berada dalam satu transaksi. Profil menghubungkan ke peran lain dan portofolio.
 - Aset WebP siap demo di `public/buyer` mencakup satu hero, sembilan foto desain, empat editorial, tiga pakaian awal, tiga detail bahan dan tiga potret mitra. Seluruhnya hasil generasi baru. Potret, rating, perkiraan harga jasa dan portofolio adalah contoh sampai mitra memberikan materi asli. Gambar sesudah adalah referensi sementara hingga integrasi AI. Logo header masih menggunakan papan identitas.
 
@@ -33,3 +33,7 @@ Sembilan WebP tambahan di `public/buyer` mencakup dua potret dan dua atelier mit
 ## Administrator · Phase 05
 
 Buka /admin pada origin yang sama. Cari RW-105 dengan Ctrl+K atau ⌘K, lalu setujui pola dari Buyer dan lihat kronologinya berubah. Coba kurasi Jas Budi, periksa marketplace Buyer dan tinjau audit. Unduh CSV keuangan sesuai filter. Visual Dampak Sirkular menggunakan ilustrasi lokal hasil ImageGen (`public/buyer/impact.webp`). Jumlah pakaian merupakan estimasi dari foto masukan pesanan selesai.
+
+## Studio & Tech-Pack · 06.1
+
+Kemeja batik dan kaos polos adalah contoh lokal hasil ImageGen. Dari hasil desain, buka konsultasi Studio Perca. Chat berpindah ke pesanan setelah pembayaran simulasi. Mitra dapat mengoreksi Tech-Pack hingga pemeriksaan dikirim. Buyer menyetujui versi yang diajukan atau meminta revisi. Skema depan, belakang dan panel hanya acuan. Unduhan HTML menyertakan foto. Gunakan Cetak untuk PDF.

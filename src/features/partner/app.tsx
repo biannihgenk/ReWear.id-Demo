@@ -1,4 +1,5 @@
 "use client";
+import { Consult, Consultations } from "../commerce/consult";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -69,8 +70,15 @@ function Portal() {
   }, [screen, id]);
   function content() {
     switch (screen) {
+      case "consult":
+        return <Consult id={id} partner />;
       case "home":
-        return <Dashboard maker={maker} orders={orders} />;
+        return (
+          <>
+            <Consultations />
+            <Dashboard maker={maker} orders={orders} />
+          </>
+        );
       case "orders":
         return <OrderList maker={maker} orders={orders} />;
       case "profile":

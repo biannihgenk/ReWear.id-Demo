@@ -1,3 +1,5 @@
+import { guide } from "../data/studio.ts";
+import { isAdvice, type Advice } from "./recommendation.ts";
 import {
   currentPlan,
   paused,
@@ -19,8 +21,9 @@ import {
 } from "../data/catalog.ts";
 export const demoCredits = businessRules.freeCredits;
 export const photoLimit = 4;
-export type Photo = { name: string; source: string | Blob };
+export type Photo = { key?: string; name: string; source: string | Blob };
 export type Draft = {
+  suggestion?: number;
   mode: "Manual" | "Template";
   photos: Photo[];
   template: string | null;
@@ -28,11 +31,21 @@ export type Draft = {
   material: string;
   changes: string[];
   finish?: string;
+  retain?: string;
+  palette?: string;
+  cut?: string;
+  parent?: string;
+  target?: string;
   note: string;
 };
-export type Prediction = { analysis: string; render?: Photo };
+export type Prediction = { advice?: Advice; analysis: string; render?: Photo };
 export type Concept = Draft & {
   prediction?: Prediction;
+  fingerprint?: string;
+  family?: string;
+  edition?: number;
+  example?: string;
+  sketch?: boolean;
   id: string;
   design: string;
   spec?: Template;
@@ -92,7 +105,14 @@ export function selectTemplate(state: Buyer, item: Design): Buyer {
 }
 export function manualMatch(draft: Draft, items: Design[] = [...catalog]) {
   const description = [draft.note, ...draft.changes].join(" ").toLowerCase();
+  const source = draft.photos[0]?.source;
+  const sample = typeof source === "string" ? guide[source] : undefined;
   const score = (item: Design) => {
+    if (item.category === "Tas" && draft.changes.includes("Buat tas"))
+      return 80;
+    if (sample?.ref === item.id && !draft.target) return 30;
+    if (item.category === draft.target)
+      return 50 + Number(item.material === draft.material);
     const terms = [item.category, ...item.title.split(" ")];
     return (
       (terms.some((term) => description.includes(term.toLowerCase())) ? 8 : 0) +
@@ -114,9 +134,13 @@ export function generate(
   prediction?: Prediction,
 ): Buyer {
   const { draft, credits, history } = state;
+  const advice = prediction?.advice;
   const item =
     draft.mode === "Manual"
-      ? manualMatch(draft, visible(state))
+      ? manualMatch(
+          { ...draft, target: advice?.category ?? draft.target },
+          visible(state),
+        )
       : findTemplate(state.commerce, draft.template ?? "");
   const unlimited = currentPlan(state.commerce) === "ultra";
   if (
@@ -128,13 +152,50 @@ export function generate(
     history.some((entry) => entry.id === id)
   )
     return state;
-  const concept = {
+  const parent = history.find((c) => c.id === draft.parent);
+  const family = parent?.family ?? parent?.id ?? id;
+  const category =
+    advice?.category ??
+    (draft.mode === "Template"
+      ? item.category
+      : draft.changes.includes("Buat tas")
+        ? "Tas"
+        : draft.changes.includes("Buat rok")
+          ? "Rok"
+          : (draft.target ?? item.category));
+  const sketch =
+    !prediction?.render &&
+    (category !== item.category ||
+      (draft.mode === "Manual" &&
+        (!!advice ||
+          !!draft.target ||
+          ["tee", "batik-shirt", "kemeja"].includes(
+            String(draft.photos[0]?.source),
+          ))));
+  const original = findTemplate(state.commerce, item.id)!;
+  const concept: Concept = {
+    family,
+    edition: history.filter((c) => (c.family ?? c.id) === family).length + 1,
+    sketch,
     ...draft,
     prediction,
     id,
     created,
     design: item.id,
-    spec: findTemplate(state.commerce, item.id),
+    spec:
+      advice || sketch
+        ? {
+            ...original,
+            category,
+            title: advice?.title ?? category + " · " + draft.style,
+            detail:
+              advice?.modifications ??
+              (draft.note ||
+                draft.finish ||
+                draft.changes.join(", ") ||
+                "Sesuaikan dengan ukuran akhir."),
+          }
+        : original,
   };
   return {
     ...state,
@@ -185,6 +246,7 @@ export function validBuyer(value: unknown): value is Buyer {
         Number.isFinite(c.created) &&
         (!c.prediction ||
           (typeof c.prediction.analysis === "string" &&
+            (!c.prediction.advice || isAdvice(c.prediction.advice)) &&
             (!c.prediction.render ||
               c.prediction.render.source instanceof Blob))) &&
         validDraft(c, data.commerce) &&

@@ -1,4 +1,5 @@
 "use client";
+import { Consult } from "../commerce/consult";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -38,6 +39,7 @@ const titles = {
   home: "Beranda",
   discover: "Inspirasi",
   detail: "Detail template",
+  consult: "Konsultasi",
   studio: "Studio AI",
   saved: "Koleksi",
   history: "Riwayat desain",
@@ -64,6 +66,8 @@ function Content({ view, id }: { view: View; id: string }) {
       return <Catalog />;
     case "detail":
       return <Detail id={id} />;
+    case "consult":
+      return <Consult id={id} />;
     case "studio":
       return <Studio />;
     case "saved":
@@ -163,6 +167,7 @@ function Shell() {
     if (view === "help" && id) return route("order", id);
     if (["rewards", "settings", "orders", "help", "inbox"].includes(view))
       return route("profile");
+    if (view === "consult") return route("result", id);
     if (view === "result") return route("history");
     if (view === "credits" && params.get("from") === "studio")
       return route("studio") + makerParam;

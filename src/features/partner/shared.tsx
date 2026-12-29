@@ -10,6 +10,7 @@ import { useCommerce } from "../commerce/common";
 import { CaretRight } from "../buyer/icons";
 
 export const titles = {
+  consult: "Konsultasi",
   settings: "Edit profil",
   work: "Karya portofolio",
   transaction: "Detail transaksi",

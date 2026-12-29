@@ -182,6 +182,11 @@ export const samples = [
   { id: "jaket", label: "Jaket denim" },
   { id: "kemeja", label: "Kemeja putih" },
   { id: "jeans", label: "Celana jeans" },
+  { id: "batik-shirt", label: "Kemeja batik" },
+  { id: "tee", label: "Kaos polos" },
+  { id: "old-botani", label: "Sweater krem" },
+  { id: "old-lurik", label: "Kemeja garis" },
+  { id: "old-vest", label: "Blazer arang" },
 ];
 export const materials = ["Batik", "Tenun", "Denim", "Katun"];
 export const styles = ["Kasual", "Streetwear", "Minimalis", "Romantis"];

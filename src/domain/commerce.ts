@@ -1,3 +1,4 @@
+import { validAdjustment, type Adjustment } from "./production.ts";
 import {
   paused,
   validTime,
@@ -41,6 +42,7 @@ export const labels = {
 export type Status = keyof typeof labels;
 type Actor = "buyer" | "partner";
 export type Inspection = {
+  specVersion?: number;
   fibres: boolean;
   seams: boolean;
   dimensions: boolean;
@@ -93,6 +95,8 @@ export type Order = Checkout & {
   measurements: Measurements | null;
   quote: ReturnType<typeof quote>;
   payment: { id: string; amount: number; at: number; simulated: true };
+  specs?: Adjustment[];
+  qc?: string[];
   messages?: Message[];
   events: OrderEvent[];
   status: Status;
@@ -120,6 +124,7 @@ export type Ticket = {
   at: number;
 };
 export type Commerce = {
+  consults?: { concept: Concept; messages: Message[] }[];
   business?: Business;
   platform?: Platform;
   version: 1;
@@ -249,7 +254,12 @@ export function pay(
     price.total < 0
   )
     return c;
+  const consult =
+    draft.makerId === primaryMaker
+      ? c.consults?.find((t) => t.concept.id === concept.id)
+      : undefined;
   const order: Order = {
+    messages: consult?.messages,
     ...draft,
     buyerId: primaryBuyer,
     buyerName: c.name,
@@ -270,6 +280,7 @@ export function pay(
   return {
     ...c,
     drafts: c.drafts.filter((d) => d.id !== draft.id),
+    ...(consult ? { consults: c.consults?.filter((t) => t !== consult) } : {}),
     orders: [order, ...c.orders],
   };
 }
@@ -360,6 +371,8 @@ export function transition(
       (inspection.decision === "adjust" && !note.trim())
     )
       return order;
+    if ((inspection.specVersion ?? 0) !== (order.specs?.length ?? 0))
+      return order;
     event.inspection = inspection;
     if (inspection.decision === "adjust")
       event.note = "Usulan penyesuaian · " + note.trim();
@@ -429,6 +442,9 @@ function validCheckout(d: Checkout) {
 }
 function validOrder(o: Order) {
   return (
+    (!o.specs || (Array.isArray(o.specs) && o.specs.every(validAdjustment))) &&
+    (!o.qc ||
+      (Array.isArray(o.qc) && o.qc.every((v) => typeof v === "string"))) &&
     validMessages(o.messages) &&
     validCheckout(o) &&
     o.concept?.id === o.conceptId &&
@@ -478,6 +494,14 @@ export function validCommerce(value: unknown): value is Commerce {
   const c = value as Commerce | undefined;
   return (
     c?.version === 1 &&
+    (!c.consults ||
+      (Array.isArray(c.consults) &&
+        c.consults.every(
+          (t) =>
+            t?.concept?.id &&
+            Array.isArray(t.messages) &&
+            validMessages(t.messages),
+        ))) &&
     typeof c.name === "string" &&
     typeof c.plus === "boolean" &&
     (c.measurements === null ||

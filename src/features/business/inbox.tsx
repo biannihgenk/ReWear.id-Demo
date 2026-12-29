@@ -30,6 +30,14 @@ export function Inbox({ partner = false }: { partner?: boolean }) {
           className="message"
           onClick={async () => {
             await mark([e.key]);
+            if (e.consult) {
+              router.push(
+                partner
+                  ? path("consult", e.consult)
+                  : route("consult", e.consult),
+              );
+              return;
+            }
             const href =
               !e.orderId && !e.transaction && !e.ticket
                 ? partner

@@ -143,7 +143,7 @@ export function Rewards() {
 const faq = [
   [
     "Bagaimana Studio AI bekerja?",
-    "Konsep lokal memakai referensi katalog. Analisis Gemini mengirim foto pertama dan arahan ke Google untuk rekomendasi teks. Satu konsep berhasil memakai satu kredit, kecuali paket Ultra.",
+    "Konsep lokal memakai referensi katalog. Analisis Gemini mengirim semua foto terpilih dan arahan ke Google untuk rekomendasi teks. Satu konsep berhasil memakai satu kredit, kecuali paket Ultra.",
   ],
   [
     "Kapan pakaian dipotong?",

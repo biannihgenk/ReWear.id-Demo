@@ -11,7 +11,7 @@ try {
   p.setDefaultTimeout(12000);
   let calls = 0;
   const button = (name) => p.getByRole("button", { name });
-  const result = p.getByText("Ringkasan desain", { exact: true });
+  const result = p.locator(".rw-story");
   const error = p.locator(".studio-action [role=alert]");
   if (!live)
     await p.route("**/api/studio", async (r) => {
@@ -68,7 +68,7 @@ try {
   await p.getByText("Rekomendasi Gemini").waitFor();
   if (!live) {
     assert.equal(calls, 4);
-    await p.getByText("Sesudah · Gemini").waitFor();
+    await p.getByText("Sesudah · Gemini ↗").waitFor();
   }
   await button(/^Simpan /)
     .first()

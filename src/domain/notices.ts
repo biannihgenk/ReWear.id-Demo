@@ -12,6 +12,7 @@ type Notice = {
   title: string;
   image: string;
   orderId: string;
+  consult?: string;
   ticket?: string;
   transaction?: string;
   review?: boolean;
@@ -26,6 +27,17 @@ export function notices(c: Commerce, partner = false) {
         image: e.design,
         orderId: e.orderId,
       }));
+  for (const t of c.consults ?? [])
+    for (const m of t.messages)
+      if (m.partner !== partner)
+        entries.push({
+          key: m.id,
+          at: m.at,
+          title: "Konsultasi · " + m.text.slice(0, 45),
+          image: t.concept.design,
+          consult: t.concept.id,
+          orderId: "",
+        });
   for (const o of c.orders) {
     if (partner ? o.makerId !== primaryMaker : o.buyerId !== primaryBuyer)
       continue;

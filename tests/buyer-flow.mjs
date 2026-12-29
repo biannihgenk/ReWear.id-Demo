@@ -48,8 +48,9 @@ try {
   await button("Hapus foto 2").waitFor();
   await button("Tambah saku").click();
   await page.getByLabel("Arahan tambahan").fill("Saku kanan");
+  await page.getByLabel(/Saya memastikan/).check();
   await button(/Buat konsep/).click();
-  await visible("Sesudah · Simulasi");
+  await button(/Referensi katalog|Sketsa konseptual/).waitFor();
   await visible("Saku kanan");
   await button("Foto 2").click();
   await button("Simpan Kemeja Senja").click();
@@ -67,11 +68,12 @@ try {
   await button("Buat tas").click();
   await button("Streetwear").click();
   await button("Denim").click();
-  await visible("Tote Denim Boro");
+  await button("Buat tas").waitFor();
   await page.reload();
-  await visible("Tote Denim Boro");
+  await button("Buat tas").waitFor();
+  await page.getByLabel(/Saya memastikan/).check();
   await button(/Buat konsep/).click();
-  await visible("Sesudah · Simulasi");
+  await button(/Referensi katalog|Sketsa konseptual/).waitFor();
   await link("7 kredit AI").waitFor();
   await link("Koleksi").click();
   await button("Hasil Studio").click();

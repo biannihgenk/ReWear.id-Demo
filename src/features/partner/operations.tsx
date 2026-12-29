@@ -269,7 +269,7 @@ export function CheckFabric({ order: o }: { order: Order }) {
         <blockquote>Revisi pelanggan · {o.events.at(-1)?.note}</blockquote>
       )}
       <Link href={path("tech", o.id)} className="text-action">
-        Tinjau Tech-Pack
+        Tinjau Tech-Pack · v{(o.specs?.length ?? 0) + 1}
       </Link>
       <fieldset className="p-inspect">
         <legend>Yang sudah diperiksa</legend>
@@ -328,7 +328,11 @@ export function CheckFabric({ order: o }: { order: Order }) {
               void run({
                 target: cancel ? "cancelPending" : "inspection",
                 note,
-                inspection: { ...checks, decision },
+                inspection: {
+                  ...checks,
+                  decision,
+                  specVersion: o.specs?.length ?? 0,
+                },
               });
           }}
         >

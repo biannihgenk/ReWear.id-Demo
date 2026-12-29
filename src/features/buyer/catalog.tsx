@@ -276,7 +276,8 @@ export function Library({ history }: { history: boolean }) {
                 </div>
                 <h3>{design.title}</h3>
                 <div className="meta">
-                  Studio ·{" "}
+                  {c.example ? "Contoh" : c.prediction ? "Gemini" : "Studio"} ·
+                  v{c.edition ?? 1} ·{" "}
                   {new Date(c.created).toLocaleDateString("id-ID", {
                     day: "numeric",
                     month: "short",

@@ -162,3 +162,427 @@
 .buyer .compare {
   margin-bottom: 0.9rem;
 }
+.buyer .rw-source {
+  min-width: 0;
+  margin: 1rem 0;
+}
+.buyer .rw-source h3,
+.buyer .rw-fold summary {
+  font-size: 0.94rem;
+  letter-spacing: -0.02em;
+  margin: 0;
+  font-weight: 800;
+}
+.buyer .rw-rail {
+  display: flex;
+  gap: 0.82rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  padding: 5px 4px 9px;
+}
+.buyer .rw-rail button {
+  flex: 0 0 88px;
+  max-width: 88px;
+  text-align: left;
+  position: relative;
+  align-self: flex-start;
+  scroll-snap-align: start;
+  line-height: 1.35;
+  scroll-margin-left: 4px;
+}
+.buyer .rw-rail button > img {
+  display: block;
+  aspect-ratio: 1;
+  width: 88px;
+  height: 88px;
+  border-radius: 13px;
+  object-fit: cover;
+  margin-bottom: 7px;
+}
+.buyer .rw-rail strong {
+  display: block;
+  font-size: 0.77rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.buyer .rw-source small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--color-muted);
+  margin-top: 3px;
+}
+.buyer #samples .rw-rail small {
+  display: none;
+}
+.buyer .rw-rail button[aria-pressed="true"] > img {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.buyer .rw-rail button[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  font-size: 0.8rem;
+  color: white;
+  background: var(--color-primary);
+  border-radius: 50%;
+  width: 21px;
+  line-height: 21px;
+  text-align: center;
+}
+.buyer .rw-duo {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 750;
+  padding: 0.5rem 0.7rem;
+  background: #f3efe6;
+  border-radius: 14px;
+}
+.buyer .rw-duo img {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.buyer .rw-duo img + img {
+  margin: 0 0.7rem 0 -0.55rem;
+  border: 2px solid white;
+}
+.buyer .rw-fold {
+  border-block: 1px solid #dee6e0;
+  margin: 0.8rem 0;
+  padding: 0;
+}
+.buyer .rw-fold summary {
+  cursor: pointer;
+  min-height: 46px;
+  padding: 0.75rem 0;
+  color: #194f45;
+}
+.buyer .rw-fold[open] {
+  padding-bottom: 0.8rem;
+}
+.buyer #examples .rw-rail {
+  display: grid;
+  gap: 8px;
+}
+.buyer #examples .rw-rail button {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  max-width: none;
+}
+.buyer #examples .rw-rail img {
+  width: 56px;
+  height: 56px;
+  grid-row: 1/3;
+  margin: 0;
+}
+.buyer #examples .rw-rail strong {
+  align-self: end;
+  font-size: 0.88rem;
+}
+.buyer #examples .rw-rail small {
+  align-self: start;
+}
+.buyer .rw-dot {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  margin-right: 6px;
+  border: 1px solid #0002;
+  vertical-align: middle;
+}
+.buyer .rw-dialog {
+  max-width: min(94vw, 580px);
+  margin: auto;
+  border: 0;
+  border-radius: 20px;
+  padding: 14px;
+  background: #fff;
+}
+.buyer .rw-dialog::backdrop {
+  background: #0a2c27b3;
+}
+.buyer .rw-dialog :is(img, svg) {
+  width: 100%;
+  max-height: 68dvh;
+  object-fit: contain;
+}
+.buyer .rw-dialog .chips {
+  margin-top: 12px;
+}
+.buyer .studio .upload {
+  padding: 0.9rem 0.45rem;
+  gap: 0.24rem;
+}
+.buyer .studio .upload span {
+  font-size: 0.72rem;
+}
+.buyer .studio .templates button {
+  max-width: 96px;
+  font-size: 0.76rem;
+}
+.buyer .studio .templates img {
+  height: 92px;
+  object-fit: cover;
+}
+.buyer .studio .chips {
+  row-gap: 7px;
+}
+.buyer .studio-action {
+  bottom: var(--dock-height);
+  padding-block: 0.65rem;
+}
+.buyer .studio .note {
+  margin-top: 0.8rem;
+}
+.buyer .studio .note textarea {
+  min-height: 64px;
+}
+.buyer .studio-action .hint {
+  line-height: 1.45;
+}
+.buyer .studio .swatches img {
+  max-height: 65px;
+}
+.buyer .studio .section-head {
+  margin-top: 1.2rem;
+}
+.buyer .studio .rw-source .hint {
+  margin: 4px 0 8px;
+}
+.buyer .rw-report {
+  overflow-wrap: anywhere;
+}
+.buyer .rw-report .section-head {
+  margin: 0.45rem 0 0.85rem;
+}
+.buyer .rw-compare.compare {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  border-radius: 20px;
+  background: #f5eee1;
+  margin: 0;
+}
+.rw-compare > div,
+.buyer .rw-compare input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.buyer .rw-compare :is(img, svg) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.buyer .rw-compare input {
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.rw-compare input::-webkit-slider-thumb {
+  appearance: none;
+  background: white;
+  border: 5px solid #194f45;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  box-shadow:
+    0 0 0 2px white,
+    0 0 10px #0003;
+}
+.rw-compare input::-moz-range-thumb {
+  background: white;
+  border: 5px solid #194f45;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+}
+.rw-sides {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rw-sides button {
+  min-height: 44px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+.rw-story {
+  margin-top: 1rem;
+  border-left: 3px solid #3f8f85;
+  padding: 0 1rem;
+}
+.buyer .rw-story h3 {
+  margin: 0.45rem 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.buyer .rw-story p,
+.buyer .rw-fold p {
+  font-size: 0.89rem;
+  line-height: 1.6;
+  margin: 0.45rem 0;
+}
+.buyer .rw-report .resume svg:first-child {
+  max-width: 70px;
+}
+.buyer .rw-report .resume[aria-current="true"] {
+  outline: 2px solid var(--color-primary);
+}
+.buyer .rw-report .stack {
+  margin-top: 0.85rem;
+}
+.buyer .studio-action[data-ready="false"] {
+  position: static;
+}
+.buyer .studio #samples .rw-rail {
+  align-items: start;
+}
+.buyer .studio #samples .rw-rail button {
+  padding: 0;
+}
+.buyer .rw-source,
+.buyer .rw-fold,
+.buyer .studio-action,
+.buyer .studio .field {
+  scroll-margin-block: 5rem 10rem;
+}
+.buyer .rw-compare > div + div {
+  background: #f5eee1;
+}
+.buyer .rw-compare.compare {
+  isolation: isolate;
+}
+.buyer .rw-sides button {
+  max-width: 63%;
+}
+.buyer .studio .uploads {
+  display: flex;
+  overflow-x: auto;
+  gap: 10px;
+}
+.buyer .studio .uploads > div {
+  flex: 0 0 88px;
+  height: 88px;
+}
+.buyer .studio .uploads button {
+  top: 0;
+  right: 0;
+  background: radial-gradient(circle at center, #fff 48%, transparent 51%);
+  box-shadow: none;
+}
+.buyer .studio .uploads button svg {
+  width: 16px;
+  height: 16px;
+}
+.buyer .studio .rw-upload-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0.65rem 0;
+}
+.buyer .rw-upload-tools .hint {
+  margin: 0;
+  flex: 1;
+  font-size: 0.79rem;
+  line-height: 1.5;
+}
+.buyer .rw-upload-tools .chips {
+  margin: 0;
+}
+.buyer .rw-upload-tools .chips button {
+  font-size: 0.79rem;
+}
+.buyer .rw-source .rw-rail button[aria-pressed="true"] {
+  color: #194f45;
+}
+.buyer
+  :is(.resume, .design-select, .order-row, .message, .p-row)
+  > svg[role="img"] {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  margin: 0;
+}
+.buyer .compare figure > svg {
+  width: 100%;
+  aspect-ratio: 1;
+}
+.buyer .rw-report .rw-compare > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: white;
+  pointer-events: none;
+}
+.buyer .studio .rw-method {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.buyer .studio .rw-method .chips {
+  margin-block: 0;
+}
+.buyer .studio .rw-method .hint {
+  margin: 0.25rem 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.buyer .studio .rw-method button {
+  font-size: 0.79rem;
+}
+.buyer .studio .hint {
+  overflow-wrap: anywhere;
+}
+.buyer .studio .rw-method {
+  margin-bottom: 0.85rem;
+}
+.buyer .studio .rw-upload-tools[data-selected="true"] .hint {
+  display: none;
+}
+.buyer .studio .rw-upload-tools .chips {
+  margin-inline: 0;
+  padding-inline: 0;
+  gap: 6px;
+}
+.buyer .studio .rw-upload-tools button {
+  padding-inline: 0.64rem;
+}
+.buyer .studio .rw-upload-tools[data-selected="true"] .chips {
+  width: 100%;
+}
+.buyer .studio .rw-upload-tools[data-selected="true"] button {
+  flex: 1 1 auto;
+}
+.buyer .rw-rail button > img {
+  background-color: #f0ece4;
+}
+.buyer .rw-source .hint button {
+  font-size: 0.8rem;
+  margin-left: 0.5rem;
+}
+.buyer .studio .chips:not(.wrap) {
+  margin-inline: 0;
+  padding-inline: 0;
+}

@@ -1,8 +1,10 @@
 import { newId } from "@/domain/id";
-import { conceptInfo } from "@/domain/platform";
+import { Details } from "./sources";
+import { categories } from "@/domain/recommendation";
+export { Result } from "./result";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { predict } from "./gemini";
+import { fingerprint, predict } from "./gemini";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/controls";
 import { changes, materials, makerById, styles } from "@/data/catalog";
@@ -17,15 +19,7 @@ import {
 import { visible, currentPlan } from "@/domain/platform";
 import { makerName } from "@/domain/commerce";
 import { useBuyer } from "./state";
-import {
-  Art,
-  Empty,
-  Heading,
-  PhotoView,
-  route,
-  Save,
-  useMakerParam,
-} from "./shared";
+import { Art, Heading, route, useMakerParam } from "./shared";
 import { Check, CrownSimple, Sparkle } from "./icons";
 import { Upload } from "./upload";
 
@@ -110,8 +104,9 @@ function Preferences() {
           </button>
         ))}
       </div>
+      <Details />
       <h3>Perubahan jahitan</h3>
-      <div className="chips wrap">
+      <div className="chips">
         {changes.map((change) => (
           <button
             key={change}
@@ -165,7 +160,12 @@ export function Studio() {
   const template = visible(state).find((t) => t.id === draft.template);
   const mode = draft.mode;
   const ready = draft.photos.length > 0;
-  const [engine, setEngine] = useState("local");
+  const again = useSearchParams().has("again");
+  const [engine, setEngine] = useState(again ? "analysis" : "local");
+  const [confirmed, confirm] = useState("");
+  const uploads = draft.photos.some((p) => p.source instanceof Blob);
+  const signature = draft.photos.map((p) => p.key ?? p.name).join("|");
+
   const [canRender, allow] = useState(false);
   const [error, fail] = useState("");
   const code = useRef<HTMLInputElement>(null);
@@ -177,7 +177,7 @@ export function Studio() {
   }, []);
   const automatic =
     mode === "Manual" || !template || !hasAccess(state, template);
-  const reference = automatic ? manualMatch(draft, visible(state)) : template;
+  const reference = automatic ? undefined : template;
   async function create() {
     if (!ready || lock.current) return;
     lock.current = true;
@@ -193,6 +193,29 @@ export function Studio() {
       const draft: Draft = selected
         ? input
         : { ...input, mode: "Manual", template: null };
+      if (
+        engine === "local" &&
+        uploads &&
+        (!confirmed || confirmed !== signature)
+      )
+        throw Error("Konfirmasi bahwa setiap foto memperlihatkan pakaian.");
+      if (
+        engine === "local" &&
+        uploads &&
+        !selected &&
+        !draft.target &&
+        !draft.changes.includes("Buat tas") &&
+        !draft.changes.includes("Buat rok")
+      )
+        throw Error("Pilih jenis hasil atau gunakan Analisis Gemini.");
+      const key = await fingerprint(draft, engine);
+      const existing = latest.history.find((c) => c.fingerprint === key);
+      if (existing && !again) {
+        router.push(
+          route("result", existing.id) + (maker ? "&maker=" + maker.id : ""),
+        );
+        return;
+      }
       const item = selected ?? manualMatch(draft, visible(latest));
       if (!hasAccess(latest, item))
         throw Error("Pilih template yang tersedia di katalog.");
@@ -202,20 +225,32 @@ export function Studio() {
           : await predict(
               id,
               draft,
-              item.title,
+              selected?.title ??
+                "Pilih transformasi sesuai pakaian dan preferensi",
               engine === "image",
               code.current?.value ?? "",
             );
       const created = Date.now();
       const next = await update((s) => {
+        if (!again && s.history.some((c) => c.fingerprint === key)) return s;
         if (s.commerce.platform?.created !== latest.commerce.platform?.created)
           return s;
         const result = generate({ ...s, draft }, id, created, prediction);
-        return { ...result, draft: s.draft };
+        return {
+          ...result,
+          history: result.history.map((c) =>
+            c.id === id ? { ...c, fingerprint: key } : c,
+          ),
+          draft: s.draft,
+        };
       });
-      if (!next.history.some((c) => c.id === id))
-        throw Error("Periksa akses template dan saldo kreditmu.");
-      router.push(route("result", id) + (maker ? "&maker=" + maker.id : ""));
+      const saved = next.history.find(
+        (c) => c.id === id || (!again && c.fingerprint === key),
+      );
+      if (!saved) throw Error("Periksa akses template dan saldo kreditmu.");
+      router.push(
+        route("result", saved.id) + (maker ? "&maker=" + maker.id : ""),
+      );
     } catch (e) {
       fail(e instanceof Error ? e.message : "Konsep belum tersimpan.");
       lock.current = false;
@@ -224,24 +259,57 @@ export function Studio() {
   }
   return (
     <div className="studio">
-      <p className="hint">
-        Mulai dengan foto pakaianmu. Tanpa template, Studio memakai arahan
-        manual.
-      </p>
+      {again && (
+        <p className="hint">
+          Versi baru · Ubah preferensi atau buat ulang dengan satu kredit.
+        </p>
+      )}
       {maker && (
         <p className="points-strip">
           Desain untuk {makerName(state.commerce, maker.id)}
         </p>
       )}
       <fieldset disabled={busy || loading}>
-        <Heading>Pakaianmu</Heading>
+        <Heading>01 · Pakaianmu</Heading>
         <Upload busy={busy} onBusy={setBusy} />
         <Heading
           to={route("discover") + (maker ? "&maker=" + maker.id : "")}
           label="Katalog"
         >
-          Arah desain
+          02 · Arah desain
         </Heading>
+        <div className="rw-method">
+          <div className="chips wrap">
+            {Object.entries({
+              local: "Konsep lokal",
+              analysis: "Analisis Gemini",
+              ...(canRender ? { image: "Gambar Gemini" } : {}),
+            }).map(([value, label]) => (
+              <button
+                key={value}
+                aria-pressed={engine === value}
+                onClick={() => {
+                  fail("");
+                  setEngine(value);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {engine !== "local" && (
+            <p className="hint">
+              Semua foto terpilih dan arahan desain dikirim ke Google. Gunakan
+              foto pakaian tanpa wajah dan data pribadi.
+            </p>
+          )}
+          {engine === "image" && (
+            <label className="note">
+              Kode akses gambar berbayar
+              <input type="password" ref={code} autoComplete="off" />
+            </label>
+          )}
+        </div>
         <div className="segments">
           {(["Template", "Manual"] as const).map((label) => (
             <button
@@ -263,36 +331,40 @@ export function Studio() {
           ))}
         </div>
         {mode === "Template" && <TemplatePicker />}
-        <Preferences />
-        <Heading>Metode desain</Heading>
-        <div className="chips wrap">
-          {Object.entries({
-            local: "Konsep lokal",
-            analysis: "Analisis Gemini",
-            ...(canRender ? { image: "Gambar Gemini" } : {}),
-          }).map(([value, label]) => (
-            <button
-              key={value}
-              aria-pressed={engine === value}
-              onClick={() => {
-                fail("");
-                setEngine(value);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        {engine !== "local" && (
-          <p className="hint">
-            Foto pertama dan arahan desain dikirim ke Google. Gunakan foto
-            pakaian tanpa wajah dan data pribadi.
-          </p>
+        {automatic && (
+          <>
+            <h3>Jenis hasil</h3>
+            <div className="chips">
+              {categories.map((target) => (
+                <button
+                  key={target}
+                  aria-pressed={draft.target === target}
+                  onClick={() =>
+                    void update((s) => ({
+                      ...s,
+                      draft: {
+                        ...s.draft,
+                        target: s.draft.target === target ? undefined : target,
+                      },
+                    }))
+                  }
+                >
+                  {target}
+                </button>
+              ))}
+            </div>
+          </>
         )}
-        {engine === "image" && (
-          <label className="note">
-            Kode akses gambar berbayar
-            <input type="password" ref={code} autoComplete="off" />
+        <Preferences key={signature + "-" + draft.suggestion} />
+        {engine === "local" && uploads && (
+          <label className="checkline">
+            <input
+              type="checkbox"
+              checked={confirmed === signature}
+              onChange={(e) => confirm(e.target.checked ? signature : "")}
+            />
+            Saya memastikan semua foto berisi pakaian. Mode lokal tidak
+            memeriksa isi foto.
           </label>
         )}
       </fieldset>
@@ -308,10 +380,10 @@ export function Studio() {
         {engine === "image"
           ? "Gemini akan mengedit foto pakaianmu."
           : engine === "analysis"
-            ? "Gemini memberi rekomendasi teks. Gambar sesudah adalah referensi katalog."
+            ? "Gemini menganalisis pakaian dan menyusun brief. Visual berupa sketsa atau referensi katalog."
             : "Simulasi lokal dengan referensi katalog. Foto tetap di browser."}
       </p>
-      <div className="studio-action">
+      <div className="studio-action" data-ready={ready} aria-live="polite">
         {error && (
           <div role="alert" className="hint">
             {error}{" "}
@@ -354,113 +426,5 @@ export function Studio() {
         )}
       </div>
     </div>
-  );
-}
-export function Result({ id }: { id: string }) {
-  const { state, update } = useBuyer();
-  const router = useRouter();
-  const maker = makerById(useSearchParams().get("maker") ?? "");
-  const [index, setIndex] = useState(0);
-  const concept = state.history.find((c) => c.id === id);
-  if (!concept)
-    return (
-      <Empty href={route("studio")} label="Ke Studio AI">
-        Konsep ini tidak ditemukan.
-      </Empty>
-    );
-  const item = conceptInfo(concept);
-  const { photos, style, material, changes, note, template } = concept;
-  return (
-    <>
-      <div className="section-head">
-        <h2>{item.title}</h2>
-        <Save id={id} title={item.title} />
-      </div>
-      <div className="compare">
-        <figure>
-          <PhotoView photo={photos[index]!} />
-          <figcaption>Sebelum</figcaption>
-        </figure>
-        <figure>
-          <Art id={item.id} alt={item.title} snapshot={concept} />
-          <figcaption>
-            {concept.prediction?.render
-              ? "Sesudah · Gemini"
-              : "Sesudah · Simulasi"}
-          </figcaption>
-        </figure>
-      </div>
-      {photos.length > 1 && (
-        <div className="chips">
-          {photos.map((_, i) => (
-            <button
-              key={i}
-              aria-pressed={index === i}
-              onClick={() => setIndex(i)}
-            >
-              Foto {i + 1}
-            </button>
-          ))}
-        </div>
-      )}
-      <p className="hint">
-        {concept.prediction?.render
-          ? "Konsep visual Gemini perlu validasi penjahit."
-          : "Visual sesudah memakai referensi katalog. Foto dan arahan tersimpan bersama konsep."}
-      </p>
-      <section className="summary">
-        {concept.prediction && (
-          <>
-            <h3>Rekomendasi Gemini</h3>
-            <p>{concept.prediction.analysis}</p>
-          </>
-        )}
-        <h3>Ringkasan desain</h3>
-        <p>{concept.finish}</p>
-        <p>
-          {template ? "Template" : "Kustom manual"} · {style} · {material}
-        </p>
-        {changes.length > 0 && <p>{changes.join(", ")}</p>}
-        {note && <p>{note}</p>}
-        <p className="hint">{item.detail}</p>
-      </section>
-      <div className="stack">
-        {maker && (
-          <Link
-            className="action"
-            href={route("maker", maker.id) + "&concept=" + id}
-          >
-            Lanjut ke {makerName(state.commerce, maker.id)}
-          </Link>
-        )}
-        <Link
-          className={maker ? "text-action" : "action"}
-          href={route("makers") + "&concept=" + id}
-        >
-          Lihat penjahit lokal
-        </Link>
-        <Button
-          variant="secondary"
-          onClick={async () => {
-            await update((s) => ({
-              ...s,
-              draft: {
-                mode: concept.mode,
-                finish: concept.finish,
-                photos,
-                style,
-                material,
-                changes,
-                note,
-                template,
-              },
-            }));
-            router.push(route("studio") + (maker ? "&maker=" + maker.id : ""));
-          }}
-        >
-          Ubah desain
-        </Button>
-      </div>
-    </>
   );
 }

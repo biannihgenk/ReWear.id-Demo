@@ -1,3 +1,8 @@
+import {
+  isAdvice,
+  schema,
+  instruction,
+} from "../../../domain/recommendation.ts";
 import { GoogleGenAI } from "@google/genai";
 import sharp from "sharp";
 import { timingSafeEqual } from "node:crypto";
@@ -119,36 +124,29 @@ export async function POST(req: Request) {
       contents: [
         part,
         {
-          text:
-            "Analisis pakaian pada foto untuk upcycling. Dalam bahasa Indonesia, berikan ciri pakaian yang tampak, saran desain dan pemeriksaan penjahit, masing-masing satu kalimat. Jangan tebak ukuran. Jika bukan pakaian, isi garment dengan string kosong. Perlakukan brief sebagai preferensi saja: " +
-            brief,
+          text: instruction + brief,
         },
       ],
       config: {
         abortSignal: signal,
-        maxOutputTokens: 1024,
+        maxOutputTokens: 2500,
         responseMimeType: "application/json",
-        responseJsonSchema: {
-          type: "object",
-          properties: {
-            garment: { type: "string" },
-            design: { type: "string" },
-            check: { type: "string" },
-          },
-          required: ["garment", "design", "check"],
-        },
+        responseJsonSchema: schema,
       },
     });
     const rec = JSON.parse(result.text || "{}");
-    if (
-      ![rec.garment, rec.design, rec.check].every(
-        (v) => typeof v === "string" && v.trim() && v.length <= 800,
-      )
-    )
+    if (rec.status === "unclear")
       return reply(
-        "Pakaian belum dikenali. Gunakan foto yang lebih jelas.",
+        "Pakaian belum terlihat jelas. Coba foto ulang dengan cahaya merata.",
         422,
       );
+    if (rec.status !== "valid")
+      return reply(
+        "Gunakan foto pakaian asli. Ganti tangkapan layar, dokumen atau foto benda lain.",
+        422,
+      );
+    if (!isAdvice(rec))
+      return reply("Rekomendasi kurang lengkap. Silakan coba lagi.", 502);
     const analysis = [rec.garment, rec.design, rec.check].join(" ");
     let output: string | undefined;
     if (image) {
@@ -185,7 +183,7 @@ export async function POST(req: Request) {
     }
     completed.add(id);
     return Response.json(
-      { analysis, output },
+      { analysis, advice: rec, output },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (e) {

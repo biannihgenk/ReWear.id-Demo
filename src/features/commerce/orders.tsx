@@ -1,3 +1,4 @@
+import { Pattern } from "../partner/tech";
 import { Chat } from "../commerce/chat";
 import { conceptInfo } from "@/domain/platform";
 import Link from "next/link";
@@ -169,6 +170,12 @@ function Actions({ order }: { order: Order }) {
           </h3>
         )}
         <p>{order.events.at(-1)?.note}</p>
+        {order.specs?.at(-1) && (
+          <p>
+            Spesifikasi v{order.specs.length + 1} · {order.specs.at(-1)?.width}{" "}
+            × {order.specs.at(-1)?.length} cm · {order.specs.at(-1)?.notes}
+          </p>
+        )}
         <p className="micro">
           Bahan {order.concept.material} · Harga tetap{" "}
           {rupiah(order.quote.total)}
@@ -419,6 +426,12 @@ export function Tracking({ id }: { id: string }) {
         <Completion order={o} />
       ) : (
         <Actions key={o.events.length} order={o} />
+      )}
+      {o.status !== "paid" && (
+        <details className="rw-fold">
+          <summary>Tech-Pack · v{(o.specs?.length ?? 0) + 1}</summary>
+          <Pattern order={o} />
+        </details>
       )}
       <Heading>Perjalanan pesanan</Heading>
       <ol className="timeline">

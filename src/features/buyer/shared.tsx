@@ -1,3 +1,4 @@
+import { Flat } from "../partner/flat";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -33,6 +34,8 @@ export function Art({
     ? (snapshot.prediction?.render ?? snapshot.spec?.preview)
     : template &&
       state.commerce.platform?.templates.find((t) => t.id === id)?.preview;
+  if (snapshot?.sketch && !snapshot.prediction?.render)
+    return <Flat c={snapshot} />;
   if (photo && photo.source instanceof Blob)
     return <LocalPhoto blob={photo.source} name={alt} />;
   return (

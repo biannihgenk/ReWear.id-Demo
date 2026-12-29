@@ -1,0 +1,96 @@
+.pack {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.87rem;
+  line-height: 1.55;
+  color: #194f45;
+}
+.pack p,
+.pack dd {
+  color: #435951;
+  margin: 0.3rem 0 0.85rem;
+}
+.pack h2,
+.pack h3,
+.pack dt {
+  font-weight: 800;
+}
+.pack h3 {
+  margin: 1rem 0 0.4rem;
+}
+.pack label {
+  display: block;
+  margin: 0.65rem 0;
+}
+.pack input[type="number"],
+.pack textarea {
+  display: block;
+  background: white;
+  padding: 10px;
+  border: 1px solid #b1cfc2;
+  border-radius: 10px;
+  width: 100%;
+}
+.pack input[type="checkbox"] {
+  margin-right: 8px;
+  accent-color: #194f45;
+}
+.dims,
+.figures,
+.photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.photos {
+  grid-template-columns: repeat(auto-fit, minmax(24%, 1fr));
+}
+.pack .photos :is(img, svg) {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.dims {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: #e6f3ee;
+  padding: 12px;
+  border-radius: 14px;
+}
+.dims dd {
+  margin: 0;
+  font-weight: 750;
+}
+.pack .figures figure {
+  margin: 0;
+  padding: 4px;
+  background: white;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 0.75rem;
+}
+.pack .figures svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+@media print {
+  :global(body):has(.pack)
+    :global(:is(header, nav, button, form, .purchase, .dock)) {
+    display: none !important;
+  }
+  :global(body):has(.pack) *:not(:has(.pack), .pack, .pack *) {
+    display: none !important;
+  }
+  .pack,
+  .pack * {
+    break-inside: auto;
+  }
+  .pack dd,
+  .pack figure,
+  .pack .dims {
+    break-inside: avoid;
+  }
+}

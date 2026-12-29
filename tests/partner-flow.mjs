@@ -104,11 +104,13 @@ try {
     .first()
     .waitFor();
   await tap(/Jaket Crop Kawung/, "Gambar Gemini", /Buat konsep/);
-  await see("Ringkasan desain");
+  await see("Rekomendasi Gemini");
   await page.reload();
-  await see("Sesudah · Gemini");
+  await see("Sesudah · Gemini ↗");
   await visit("Lihat penjahit lokal");
-  const recommended = page.locator(".maker-row").first();
+  const recommended = page
+    .locator(".maker-row")
+    .filter({ hasText: "Studio Perca" });
   await recommended.getByText("Studio Perca").waitFor();
   await recommended.click();
   await tap("Pesan dengan penjahit ini", /Bayar ·/, "Bayar simulasi");

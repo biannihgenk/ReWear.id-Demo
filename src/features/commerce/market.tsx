@@ -34,8 +34,18 @@ const makerLink = (maker: Maker, concept?: Concept) =>
   route("maker", maker.id) + (concept ? "&concept=" + concept.id : "");
 const score = (m: Maker, d?: Concept) =>
   d
-    ? Number(m.portfolio.includes(d.design)) * 2 +
-      Number(d.material === m.material)
+    ? Number(!d.sketch && m.portfolio.includes(d.design)) * 2 +
+      Number(d.material === m.material) +
+      Number(
+        m.portfolio.some(
+          (id) => designById(id)?.category === conceptInfo(d).category,
+        ),
+      ) +
+      Number(
+        !!d.prediction?.advice?.technique
+          .toLowerCase()
+          .includes(m.skill.split(" ")[0]!.toLowerCase()),
+      )
     : 0;
 export function MakerRow({
   maker,
@@ -69,6 +79,18 @@ export function MakerRow({
         </div>
         <h3>{maker.name}</h3>
         <p>{maker.skill}</p>
+        {concept && score(maker, concept) > 0 && (
+          <small>
+            {maker.portfolio.some(
+              (id) =>
+                designById(id)?.category === conceptInfo(concept).category,
+            )
+              ? "Portofolio serupa · " + conceptInfo(concept).category
+              : maker.material === concept.material
+                ? "Berpengalaman dengan " + concept.material
+                : "Teknik sesuai · " + maker.skill}
+          </small>
+        )}
         <span className="meta">
           <Star weight="fill" aria-hidden />
           {rating(maker, c).value} · {maker.area}
@@ -138,10 +160,10 @@ export function Marketplace({ id }: { id: string }) {
       if (sort === "Paling cepat") return parseInt(a.days) - parseInt(b.days);
       return (
         Number(available(c, b.id)) - Number(available(c, a.id)) ||
-        Number(b.id === primaryMaker && b.sponsor) -
-          Number(a.id === primaryMaker && a.sponsor) ||
-        Number(b.id === primaryMaker) - Number(a.id === primaryMaker) ||
         score(b, design) - score(a, design) ||
+        Number(b.id === primaryMaker) - Number(a.id === primaryMaker) ||
+        rating(b, c).stars - rating(a, c).stars ||
+        a.fee - b.fee ||
         Number(b.sponsor) - Number(a.sponsor)
       );
     });

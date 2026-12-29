@@ -33,6 +33,18 @@ test("Studio validates, gates paid rendering, rejects simultaneous and duplicate
             parts: [
               {
                 text: JSON.stringify({
+                  status: calls === 1 ? "invalid" : "valid",
+                  category: "Atasan",
+                  complexity: "Sedang",
+                  title: "Blus",
+                  alternative: "Vest",
+                  reason: "Longgar",
+                  modifications: "Kelim",
+                  reuse: "Lengan",
+                  extra: "Katun",
+                  technique: "Lipat",
+                  panels: "Badan",
+                  steps: "Satukan",
                   garment: "Kemeja",
                   design: "Crop",
                   check: "Cek serat",
@@ -69,6 +81,7 @@ test("Studio validates, gates paid rendering, rejects simultaneous and duplicate
     );
   assert.equal((await post({ photo: "bad" })).status, 400);
   assert.equal((await post({ image: true })).status, 403);
+  assert.equal((await post()).status, 422);
   const id = crypto.randomUUID();
   const first = post({ id });
   assert.equal((await post()).status, 429);
@@ -76,5 +89,75 @@ test("Studio validates, gates paid rendering, rejects simultaneous and duplicate
   assert.equal((await post({ id })).status, 409);
   for (const status of [200, 200, 429])
     assert.equal((await post()).status, status);
-  assert.equal(calls, 3);
+  assert.equal(calls, 4);
+});
+
+import { openExample } from "../src/data/studio.ts";
+import { correct, brief } from "../src/domain/production.ts";
+import { transition } from "../src/domain/commerce.ts";
+import { isAdvice } from "../src/domain/recommendation.ts";
+test("Curated designs reuse one identity without charging credits and preserve distinct production references", () => {
+  let s = ecosystem(undefined, Date.now());
+  const credits = s.credits;
+  const panels = new Set();
+  for (const key of ["jaket", "jeans", "old-vest", "old-lurik", "old-botani"]) {
+    s = openExample(s, key, Date.now());
+    assert.equal(s.history[0].example, key);
+    assert.equal(openExample(s, key, Date.now()), s);
+    panels.add(brief(s.history[0], null).details["Panel & potong"]);
+  }
+  assert.equal(panels.size, 4);
+  assert.equal(s.credits, credits);
+  assert.equal(isAdvice({ garment: "shirt" }), false);
+});
+test("Correction must precede pre-cutting, stale specs cannot be submitted, and the approved snapshot is immutable", () => {
+  const s = ecosystem(undefined, Date.now());
+  const o = s.commerce.orders.find((o) => o.id === "demo0104");
+  const step = (o, target, actor = "partner", inspection) =>
+    transition(
+      o,
+      o.events.length,
+      target,
+      actor,
+      Date.now(),
+      "Tinjau",
+      inspection,
+    );
+  const received = step(step(o, "accepted"), "received");
+  const proposal = {
+    width: 47,
+    length: 46,
+    notes: "Bahunya lebih sempit",
+    at: Date.now(),
+  };
+  const checked = {
+    fibres: true,
+    seams: true,
+    dimensions: true,
+    decision: "adjust",
+  };
+  const current = correct(received, 0, proposal);
+  assert.equal(correct(current, 0, proposal), current);
+  assert.equal(step(current, "inspection", "partner", checked), current);
+  const pending = step(current, "inspection", "partner", {
+    ...checked,
+    specVersion: 1,
+  });
+  assert.equal(pending.status, "inspection");
+  assert.equal(correct(pending, 1, proposal), pending);
+  const revised = correct(step(pending, "revision", "buyer"), 1, {
+    ...proposal,
+    length: 50,
+  });
+  const ok = step(
+    step(revised, "inspection", "partner", { ...checked, specVersion: 2 }),
+    "approved",
+    "buyer",
+  );
+  assert.equal(ok.status, "approved");
+  assert.equal(correct(ok, 2, proposal), ok);
+  assert.deepEqual(
+    ok.specs.map((x) => x.length),
+    [46, 50],
+  );
 });
