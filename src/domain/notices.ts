@@ -30,6 +30,14 @@ export function notices(c: Commerce, partner = false) {
     if (partner ? o.makerId !== primaryMaker : o.buyerId !== primaryBuyer)
       continue;
     const base = { image: o.concept.design, orderId: o.id };
+    for (const m of o.messages ?? [])
+      if (m.partner !== partner)
+        entries.push({
+          ...base,
+          key: m.id,
+          at: m.at,
+          title: "Pesan baru · " + m.text.slice(0, 45),
+        });
     if (partner) {
       o.events.forEach((e, i) => {
         if (e.actor === "buyer")

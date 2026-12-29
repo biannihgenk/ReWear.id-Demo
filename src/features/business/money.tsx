@@ -1,3 +1,4 @@
+import { newId } from "@/domain/id";
 import { verified } from "@/domain/platform";
 import { useState } from "react";
 import Link from "next/link";
@@ -39,7 +40,7 @@ function Payment({ promo = false }: { promo?: boolean }) {
   async function pay() {
     if (!valid || busy) return;
     wait(true);
-    const id = crypto.randomUUID();
+    const id = newId();
     const next = await commit((data) =>
       charge(
         data,

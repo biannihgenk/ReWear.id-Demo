@@ -1,3 +1,4 @@
+import { newId } from "@/domain/id";
 import { conceptInfo } from "@/domain/platform";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -199,7 +200,7 @@ export function Detail({ id }: { id: string }) {
           <Button
             onClick={async () => {
               dialog.current?.close();
-              const key = crypto.randomUUID();
+              const key = newId();
               const result = await update((s) =>
                 buyTemplate(s, item, key, Date.now()),
               );

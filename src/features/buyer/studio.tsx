@@ -1,7 +1,9 @@
+import { newId } from "@/domain/id";
 import { conceptInfo } from "@/domain/platform";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { predict } from "./gemini";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/controls";
 import { changes, materials, makerById, styles } from "@/data/catalog";
 import {
@@ -126,6 +128,16 @@ function Preferences() {
         ))}
       </div>
       <label className="note">
+        Potongan, warna & motif
+        <textarea
+          rows={2}
+          maxLength={140}
+          defaultValue={draft.finish}
+          placeholder="Crop longgar, hijau zaitun, motif kawung"
+          onChange={(e) => void patch({ finish: e.currentTarget.value })}
+        />
+      </label>
+      <label className="note">
         Arahan tambahan
         <textarea
           defaultValue={draft.note}
@@ -142,7 +154,7 @@ function Preferences() {
   );
 }
 export function Studio() {
-  const { state, update, notify } = useBuyer();
+  const { state, update } = useBuyer();
   const { draft, credits } = state;
   const unlimited = currentPlan(state.commerce) === "ultra";
   const router = useRouter();
@@ -152,20 +164,60 @@ export function Studio() {
   const lock = useRef(false);
   const template = visible(state).find((t) => t.id === draft.template);
   const mode = draft.mode;
-  const ready = draft.photos.length > 0 && (mode === "Manual" || !!template);
-  const reference =
-    mode === "Manual" ? manualMatch(draft, visible(state)) : template;
+  const ready = draft.photos.length > 0;
+  const [engine, setEngine] = useState("local");
+  const [canRender, allow] = useState(false);
+  const [error, fail] = useState("");
+  const code = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    void fetch("/api/studio")
+      .then((r) => r.json())
+      .then((v) => allow(v.image === true))
+      .catch(() => {});
+  }, []);
+  const automatic =
+    mode === "Manual" || !template || !hasAccess(state, template);
+  const reference = automatic ? manualMatch(draft, visible(state)) : template;
   async function create() {
     if (!ready || lock.current) return;
     lock.current = true;
     setLoading(true);
-    const id = crypto.randomUUID();
-    const created = Date.now();
-    const next = await update((s) => generate(s, id, created));
-    if (next.history.some((c) => c.id === id)) {
+    fail("");
+    try {
+      const id = newId();
+      const latest = await update((s) => s);
+      const input = latest.draft;
+      const selected = visible(latest).find(
+        (t) => t.id === input.template && hasAccess(latest, t),
+      );
+      const draft: Draft = selected
+        ? input
+        : { ...input, mode: "Manual", template: null };
+      const item = selected ?? manualMatch(draft, visible(latest));
+      if (!hasAccess(latest, item))
+        throw Error("Pilih template yang tersedia di katalog.");
+      const prediction =
+        engine === "local"
+          ? undefined
+          : await predict(
+              id,
+              draft,
+              item.title,
+              engine === "image",
+              code.current?.value ?? "",
+            );
+      const created = Date.now();
+      const next = await update((s) => {
+        if (s.commerce.platform?.created !== latest.commerce.platform?.created)
+          return s;
+        const result = generate({ ...s, draft }, id, created, prediction);
+        return { ...result, draft: s.draft };
+      });
+      if (!next.history.some((c) => c.id === id))
+        throw Error("Periksa akses template dan saldo kreditmu.");
       router.push(route("result", id) + (maker ? "&maker=" + maker.id : ""));
-    } else {
-      notify("Periksa foto dan saldo kreditmu.");
+    } catch (e) {
+      fail(e instanceof Error ? e.message : "Konsep belum tersimpan.");
       lock.current = false;
       setLoading(false);
     }
@@ -173,7 +225,8 @@ export function Studio() {
   return (
     <div className="studio">
       <p className="hint">
-        Simulasi lokal · Foto hanya disimpan di browser ini.
+        Mulai dengan foto pakaianmu. Tanpa template, Studio memakai arahan
+        manual.
       </p>
       {maker && (
         <p className="points-strip">
@@ -211,6 +264,37 @@ export function Studio() {
         </div>
         {mode === "Template" && <TemplatePicker />}
         <Preferences />
+        <Heading>Metode desain</Heading>
+        <div className="chips wrap">
+          {Object.entries({
+            local: "Konsep lokal",
+            analysis: "Analisis Gemini",
+            ...(canRender ? { image: "Gambar Gemini" } : {}),
+          }).map(([value, label]) => (
+            <button
+              key={value}
+              aria-pressed={engine === value}
+              onClick={() => {
+                fail("");
+                setEngine(value);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {engine !== "local" && (
+          <p className="hint">
+            Foto pertama dan arahan desain dikirim ke Google. Gunakan foto
+            pakaian tanpa wajah dan data pribadi.
+          </p>
+        )}
+        {engine === "image" && (
+          <label className="note">
+            Kode akses gambar berbayar
+            <input type="password" ref={code} autoComplete="off" />
+          </label>
+        )}
       </fieldset>
       {reference && (
         <div className="resume">
@@ -221,10 +305,29 @@ export function Studio() {
         </div>
       )}
       <p className="hint">
-        Studio memakai foto katalog sebagai contoh hasil. Preferensi dan
-        arahanmu tersimpan dalam ringkasan desain.
+        {engine === "image"
+          ? "Gemini akan mengedit foto pakaianmu."
+          : engine === "analysis"
+            ? "Gemini memberi rekomendasi teks. Gambar sesudah adalah referensi katalog."
+            : "Simulasi lokal dengan referensi katalog. Foto tetap di browser."}
       </p>
       <div className="studio-action">
+        {error && (
+          <div role="alert" className="hint">
+            {error}{" "}
+            {engine !== "local" && (
+              <button
+                className="text-action"
+                onClick={() => {
+                  setEngine("local");
+                  fail("");
+                }}
+              >
+                Gunakan konsep lokal
+              </button>
+            )}
+          </div>
+        )}
         {!credits && !unlimited ? (
           <Link
             className="action"
@@ -247,11 +350,7 @@ export function Studio() {
           </Button>
         )}
         {!ready && credits > 0 && (
-          <p className="hint">
-            {draft.photos.length
-              ? "Pilih template atau gunakan mode Manual."
-              : "Tambahkan foto atau pilih pakaian contoh."}
-          </p>
+          <p className="hint">Tambahkan foto atau pilih pakaian contoh.</p>
         )}
       </div>
     </div>
@@ -284,7 +383,11 @@ export function Result({ id }: { id: string }) {
         </figure>
         <figure>
           <Art id={item.id} alt={item.title} snapshot={concept} />
-          <figcaption>Sesudah · Simulasi</figcaption>
+          <figcaption>
+            {concept.prediction?.render
+              ? "Sesudah · Gemini"
+              : "Sesudah · Simulasi"}
+          </figcaption>
         </figure>
       </div>
       {photos.length > 1 && (
@@ -301,11 +404,19 @@ export function Result({ id }: { id: string }) {
         </div>
       )}
       <p className="hint">
-        Visual sesudah memakai referensi katalog. Foto pakaian dan catatanmu
-        disimpan bersama konsep ini.
+        {concept.prediction?.render
+          ? "Konsep visual Gemini perlu validasi penjahit."
+          : "Visual sesudah memakai referensi katalog. Foto dan arahan tersimpan bersama konsep."}
       </p>
       <section className="summary">
+        {concept.prediction && (
+          <>
+            <h3>Rekomendasi Gemini</h3>
+            <p>{concept.prediction.analysis}</p>
+          </>
+        )}
         <h3>Ringkasan desain</h3>
+        <p>{concept.finish}</p>
         <p>
           {template ? "Template" : "Kustom manual"} · {style} · {material}
         </p>
@@ -335,6 +446,7 @@ export function Result({ id }: { id: string }) {
               ...s,
               draft: {
                 mode: concept.mode,
+                finish: concept.finish,
                 photos,
                 style,
                 material,

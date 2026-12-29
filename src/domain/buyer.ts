@@ -27,9 +27,12 @@ export type Draft = {
   style: string;
   material: string;
   changes: string[];
+  finish?: string;
   note: string;
 };
+export type Prediction = { analysis: string; render?: Photo };
 export type Concept = Draft & {
+  prediction?: Prediction;
   id: string;
   design: string;
   spec?: Template;
@@ -104,7 +107,12 @@ export function manualMatch(draft: Draft, items: Design[] = [...catalog]) {
       .sort((a, b) => score(b) - score(a))[0] ?? catalog[0]
   );
 }
-export function generate(state: Buyer, id: string, created: number): Buyer {
+export function generate(
+  state: Buyer,
+  id: string,
+  created: number,
+  prediction?: Prediction,
+): Buyer {
   const { draft, credits, history } = state;
   const item =
     draft.mode === "Manual"
@@ -122,6 +130,7 @@ export function generate(state: Buyer, id: string, created: number): Buyer {
     return state;
   const concept = {
     ...draft,
+    prediction,
     id,
     created,
     design: item.id,
@@ -154,6 +163,7 @@ function validDraft(value: unknown, c: Commerce): value is Draft {
     materials.includes(draft.material) &&
     strings(draft.changes) &&
     draft.changes.every((key) => changes.includes(key)) &&
+    (draft.finish === undefined || typeof draft.finish === "string") &&
     typeof draft.note === "string"
   );
 }
@@ -173,6 +183,10 @@ export function validBuyer(value: unknown): value is Buyer {
         typeof c?.id === "string" &&
         !!findTemplate(data.commerce, c.design) &&
         Number.isFinite(c.created) &&
+        (!c.prediction ||
+          (typeof c.prediction.analysis === "string" &&
+            (!c.prediction.render ||
+              c.prediction.render.source instanceof Blob))) &&
         validDraft(c, data.commerce) &&
         c.photos.length > 0,
     )

@@ -1,3 +1,4 @@
+import { Chat } from "../commerce/chat";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/controls";
@@ -151,6 +152,7 @@ export function Detail({ order: o }: { order: Order }) {
         <Badge order={o} />
       </div>
       <h2 className="p-title">{titleOf(o)}</h2>
+      <Chat order={o} partner />
       <GarmentPair concept={o.concept} final={o.status === "completed"} />
       {o.status !== "paid" && !o.refund && (
         <Link className="p-technical" href={path("tech", o.id)}>

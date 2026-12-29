@@ -92,7 +92,13 @@ export function GarmentPair({
       </figure>
       <figure>
         <Art id={design.id} snapshot={concept} alt={design.title} />
-        <figcaption>{final ? "Hasil simulasi" : "Rencana desain"}</figcaption>
+        <figcaption>
+          {concept.prediction?.render
+            ? "Konsep Gemini"
+            : final
+              ? "Hasil simulasi"
+              : "Rencana desain"}
+        </figcaption>
       </figure>
     </div>
   );
@@ -110,6 +116,8 @@ export function Specifications({
     <div className="spec">
       <strong>{conceptInfo(concept)?.title}</strong>
       <p>{[concept.style, concept.material, ...concept.changes].join(" · ")}</p>
+      {concept.finish}
+      <p>{concept.prediction?.analysis}</p>
       {concept.note && <p>{concept.note}</p>}
       {measurements && (
         <p>

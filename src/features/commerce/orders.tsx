@@ -1,3 +1,4 @@
+import { Chat } from "../commerce/chat";
 import { conceptInfo } from "@/domain/platform";
 import Link from "next/link";
 import { useState } from "react";
@@ -405,6 +406,7 @@ export function Tracking({ id }: { id: string }) {
         </div>
       )}
       <p>{instructions[o.status]}</p>
+      <Chat order={o} />
       {o.refund && (
         <blockquote>
           {o.events.at(-1)?.note} · Pengembalian {rupiah(o.refund.amount)}

@@ -1,0 +1,55 @@
+.thread {
+  border: 1px solid #d8e6df;
+  border-radius: 18px;
+  background: white;
+  padding: 0 14px;
+  margin: 12px 0;
+  color: #194f45;
+  font-size: 0.9rem;
+}
+.thread summary {
+  cursor: pointer;
+  line-height: 48px;
+  font-weight: 750;
+}
+.thread article {
+  background: #f7f4ed;
+  width: fit-content;
+  max-width: 90%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.thread article[data-own="true"] {
+  margin-left: auto;
+  background: #e6f3ee;
+}
+.thread article small {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 650;
+}
+.thread form {
+  display: flex;
+  gap: 6px;
+  padding: 12px 0;
+}
+.thread input {
+  min-width: 0;
+  flex: 1;
+  background: #f8f8f6;
+  border-radius: 12px;
+  padding: 8px;
+}
+.thread button {
+  background: #194f45;
+  color: white;
+  padding: 0 10px;
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.thread button:disabled {
+  opacity: 0.55;
+}

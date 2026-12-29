@@ -1,3 +1,4 @@
+import { newId } from "@/domain/id";
 import { conceptInfo } from "@/domain/platform";
 import { notices } from "@/domain/notices";
 import Link from "next/link";
@@ -94,7 +95,7 @@ export function Credits() {
   const plan = currentPlan(c),
     limit = plans[plan].credits;
   async function activate(to: Plan) {
-    const id = crypto.randomUUID();
+    const id = newId();
     const next = await update((s) => switchPlan(s, plan, to, id, Date.now()));
     notify(
       currentPlan(next.commerce) === to

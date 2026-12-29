@@ -1,3 +1,4 @@
+import { Chat } from "../commerce/chat";
 import Link from "next/link";
 import { useState } from "react";
 import { makers, rupiah } from "@/data/catalog";
@@ -168,6 +169,7 @@ function Detail({ o }: { o: Order }) {
   return (
     <>
       <Back view="orders" />
+      <Chat order={o} admin />
       <Panel
         title={orderCode(o.id) + " · " + conceptInfo(d).title}
         tools={<span className="adm-tag">{labels[o.status]}</span>}
@@ -212,11 +214,17 @@ function Detail({ o }: { o: Order }) {
             ))}
             <figure>
               <Art snapshot={d} id={d.design} />
-              <figcaption>Hasil simulasi</figcaption>
+              <figcaption>
+                {d.prediction?.render ? "Konsep Gemini" : "Hasil simulasi"}
+              </figcaption>
             </figure>
           </div>
           <p>{conceptInfo(d).detail}</p>
-          <p>{[...d.changes, d.note, o.note].filter(Boolean).join(" · ")}</p>
+          <p>
+            {[...d.changes, d.finish, d.prediction?.analysis, d.note, o.note]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
           <details>
             <summary>AI Digital Tech-Pack</summary>
             <Pattern order={o} />

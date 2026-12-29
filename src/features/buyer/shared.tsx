@@ -30,7 +30,7 @@ export function Art({
 }) {
   const { state } = useBuyer();
   const photo = snapshot
-    ? snapshot.spec?.preview
+    ? (snapshot.prediction?.render ?? snapshot.spec?.preview)
     : template &&
       state.commerce.platform?.templates.find((t) => t.id === id)?.preview;
   if (photo && photo.source instanceof Blob)

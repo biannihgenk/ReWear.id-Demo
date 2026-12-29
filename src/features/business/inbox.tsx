@@ -1,6 +1,7 @@
+import { markRead } from "@/domain/chat";
 import { orderCode } from "@/domain/commerce";
 import { useRouter } from "next/navigation";
-import { business, changeBusiness } from "@/domain/business";
+import { business } from "@/domain/business";
 import { notices } from "@/domain/notices";
 import { Button } from "@/components/ui/controls";
 import { dateLabel, useCommerce } from "../commerce/common";
@@ -12,13 +13,7 @@ export function Inbox({ partner = false }: { partner?: boolean }) {
   const read = partner ? business(c).partnerRead : c.read;
   const router = useRouter();
   function mark(keys: string[]) {
-    return commit((data) => {
-      const current = partner ? business(data).partnerRead : data.read;
-      const list = [...new Set([...current, ...keys])];
-      return partner
-        ? changeBusiness(data, { partnerRead: list })
-        : { ...data, read: list };
-    });
+    return commit((data) => markRead(data, partner, keys));
   }
   return (
     <>

@@ -252,6 +252,25 @@ function example(base: Commerce, index: number, now: number): Order {
       { fibres: true, seams: true, dimensions: true, decision: "safe" },
     );
   }
+  if (
+    buyerId === primaryBuyer &&
+    makerId === primaryMaker &&
+    status === "inspection"
+  )
+    order.messages = [
+      {
+        id: order.id + "-chat1",
+        at,
+        partner: false,
+        text: "Tolong pertahankan detail kain aslinya, ya.",
+      },
+      {
+        id: order.id + "-chat2",
+        at: at + 300000,
+        partner: true,
+        text: "Baik, silakan periksa rancangan sebelum kami potong.",
+      },
+    ];
   if (order.status !== status) throw Error("Invalid demo timeline");
   return status === "completed" && index !== 7
     ? reviewOrder(order, {

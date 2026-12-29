@@ -1,3 +1,4 @@
+import { newId } from "@/domain/id";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -109,7 +110,7 @@ function Editor({ id, cats }: { id: string; cats: string[] }) {
       existing ?? {
         title: "",
         detail: "",
-        id: "custom-" + crypto.randomUUID(),
+        id: "custom-" + newId(),
         category: "Jaket",
         style: styles[0]!,
         material: materials[0]!,

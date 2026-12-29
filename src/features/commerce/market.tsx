@@ -1,3 +1,4 @@
+import { newId } from "@/domain/id";
 import { verified, paused, platform, conceptInfo } from "@/domain/platform";
 import { Gallery, useStudio } from "../business/shared";
 import { Reviews } from "../business/reputation";
@@ -299,7 +300,7 @@ function MakerProfile({
   const stats = rating(maker, c);
   async function start() {
     if (!design) return;
-    const id = crypto.randomUUID();
+    const id = newId();
     const next = await commit((data) =>
       beginCheckout(data, design.id, maker.id, id),
     );

@@ -1,3 +1,4 @@
+import { newId } from "@/domain/id";
 import { curationLabels, platform } from "@/domain/platform";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -162,7 +163,7 @@ export function WorkEditor({ id }: { id: string }) {
   const [draft, set] = useState<Partial<Work>>(
     existing ?? { category: "Atasan" },
   );
-  const [key] = useState(() => id || crypto.randomUUID());
+  const [key] = useState(() => id || newId());
   if (id && !existing)
     return (
       <Link className="text-action" href={path("profile")}>

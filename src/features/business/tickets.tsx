@@ -1,3 +1,4 @@
+import { newId } from "@/domain/id";
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/controls";
@@ -200,7 +201,7 @@ export function Tickets({
   async function submit() {
     wait(true);
     const ticket: Ticket = {
-      id: crypto.randomUUID(),
+      id: newId(),
       orderId,
       message: message.trim(),
       evidence,

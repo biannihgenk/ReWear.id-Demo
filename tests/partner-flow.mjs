@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -82,8 +83,30 @@ try {
     );
   const start = await money();
   await visit("Buyer");
+  await page.route("**/api/studio", async (route) =>
+    route.fulfill({
+      json:
+        route.request().method() === "GET"
+          ? { image: true }
+          : {
+              analysis: "Rekomendasi uji lintas peran",
+              output: (await readFile("public/buyer/kawung.webp")).toString(
+                "base64",
+              ),
+            },
+    }),
+  );
   await visit("Mulai Studio AI");
-  await tap("Jaket denim", /Jaket Crop Kawung/, /Buat konsep/);
+  await page
+    .locator("input[type=file]")
+    .setInputFiles("public/buyer/jaket.webp");
+  await btn(/Hapus foto/)
+    .first()
+    .waitFor();
+  await tap(/Jaket Crop Kawung/, "Gambar Gemini", /Buat konsep/);
+  await see("Ringkasan desain");
+  await page.reload();
+  await see("Sesudah · Gemini");
   await visit("Lihat penjahit lokal");
   const recommended = page.locator(".maker-row").first();
   await recommended.getByText("Studio Perca").waitFor();
@@ -103,8 +126,38 @@ try {
     .first()
     .waitFor();
   await admin.locator(".adm-facts").getByText("Ditahan").waitFor();
+  await admin.getByText("Konsep Gemini").first().waitFor();
+  const customer = await context.newPage();
+  await customer.goto(page.url());
+  await customer.locator("summary").filter({ hasText: "Chat pesanan" }).click();
+  await customer.getByLabel("Pesan chat").fill("Pertahankan kerah");
+  await customer.getByRole("button", { name: "Kirim pesan" }).click();
   await visit("Lanjut di Studio Perca");
+  await page
+    .getByText(/1 baru/)
+    .first()
+    .waitFor();
+  await page.locator("summary").filter({ hasText: "Chat pesanan" }).click();
+  await page
+    .getByText(/Pertahankan kerah/)
+    .first()
+    .waitFor();
+  await page.getByLabel("Pesan chat").fill("Siap, kerah tetap asli");
+  await tap("Kirim pesan");
+  await customer
+    .getByText(/Siap, kerah tetap asli/)
+    .first()
+    .waitFor();
+  await customer.close();
+  await admin.reload();
+  await admin.locator("summary").filter({ hasText: "Chat pesanan" }).click();
+  await admin
+    .getByText(/Siap, kerah tetap asli/)
+    .first()
+    .waitFor();
+  console.log("Two-way chat and admin persistence OK");
   await see("Detail pesanan");
+  await see("Konsep Gemini");
   assert.equal(new URL(page.url()).searchParams.get("id"), id);
   await visit("Beranda");
   await page

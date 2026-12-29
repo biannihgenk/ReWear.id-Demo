@@ -17,16 +17,19 @@
     "smoke": "node tests/smoke.mjs",
     "test:partner": "node tests/partner-flow.mjs",
     "test:business": "node tests/business-flow.mjs",
-    "test:admin": "node tests/admin-flow.mjs",
     "test:commerce": "node tests/commerce-flow.mjs",
-    "test:buyer": "node tests/buyer-flow.mjs"
+    "test:buyer": "node tests/buyer-flow.mjs",
+    "test:admin": "node tests/admin-flow.mjs",
+    "test:studio": "node tests/studio-flow.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5",
+    "@google/genai": "^3.12.0",
     "@phosphor-icons/react": "^2",
     "next": "^16.5.3",
     "react": "^19",
-    "react-dom": "^19"
+    "react-dom": "^19",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

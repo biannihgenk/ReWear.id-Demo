@@ -1,3 +1,4 @@
+import { newId } from "@/domain/id";
 import Link from "next/link";
 import {
   createContext,
@@ -46,7 +47,7 @@ export function useAdmin() {
     id = params.get("id") ?? "",
     now = useContext(ClockContext);
   async function run(cmd: Command, ref: string, reason: string) {
-    const key = crypto.randomUUID(),
+    const key = newId(),
       at = Date.now();
     const result = await update((old) =>
       administer(old, cmd, ref, reason, key, at, p.audit.length),

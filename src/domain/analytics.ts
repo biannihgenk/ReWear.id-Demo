@@ -247,6 +247,14 @@ export function activity(c: Commerce) {
     })),
   );
   for (const o of c.orders) {
+    for (const m of o.messages ?? [])
+      events.push({
+        key: m.id,
+        at: m.at,
+        entity: "orders",
+        ref: o.id,
+        title: orderCode(o.id) + " · Pesan " + (m.partner ? "mitra" : "Buyer"),
+      });
     if (!o.review) continue;
     events.push({
       key: o.id + "-review",

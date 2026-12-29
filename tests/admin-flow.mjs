@@ -81,7 +81,10 @@ try {
   await page.getByLabel("Cari di seluruh platform").fill("RW-105");
   await page.locator("dialog[open] a").first().click();
   await see("RW-105 · Tote Denim Boro");
-  await page.locator("summary").first().click();
+  await page
+    .locator("summary")
+    .filter({ hasText: "AI Digital Tech-Pack" })
+    .click();
   await see("Lebar datar");
   await action("Tandai pesanan", "Periksa pola tote");
   await admin("orders&status=flag");

@@ -1,6 +1,6 @@
 # ReWear.id · Buyer & Fashion Maker
 
-Phase 05 menghubungkan Administrator, Fashion Maker dan Buyer dalam satu simulasi di browser yang sama. Buyer menghubungkan desain Studio dengan pencarian mitra, checkout, persetujuan pola, pelacakan, ulasan dan Eco-Points. Semua transaksi dan tindakan penjahit dalam Buyer berupa simulasi lokal.
+Phase 06 menghubungkan Administrator, Fashion Maker dan Buyer dalam satu simulasi di browser yang sama. Buyer menghubungkan desain Studio dengan pencarian mitra, checkout, persetujuan pola, pelacakan, ulasan dan Eco-Points. Semua transaksi dan tindakan penjahit dalam Buyer berupa simulasi lokal.
 
 ## Menjalankan secara lokal
 
@@ -87,3 +87,9 @@ Pilih Buyer (Nara) atau Fashion Maker (Studio Perca) di [/demo](http://127.0.0.1
 Dengan server lokal aktif, jalankan `npm run test:partner` untuk siklus pesanan dan `npm run test:business` untuk profil, promosi, tiket, dompet, sinkronisasi tab serta reset. Gunakan Chrome dan origin yang sama.
 
 Buka [/admin](http://127.0.0.1:3000/admin) pada tab lain untuk memantau pesanan yang sama. Jalankan `npm run test:partner` untuk siklus tiga peran dan `npm run test:admin` untuk kontrol bisnis, monetisasi, sengketa dan reset.
+
+## Studio & chat · Phase 06
+
+Jalankan `npm run dev` dan buka /buyer?view=studio. Konsep lokal berfungsi tanpa kunci. Untuk Analisis Gemini, gunakan GEMINI_API_KEY di lingkungan server atau .env.local yang diabaikan Git. Mulai ulang server setelah konfigurasi berubah. Pilih foto sendiri sebagai foto pertama. Hanya foto tersebut dan arahan desain dikirim ke Google. Hasil teks memakai ilustrasi katalog. Lanjutkan ke Studio Perca untuk chat dua arah di detail pesanan.
+
+`npm run test:studio` memakai mock. Argumen `-- --live-analysis` mengirim satu foto uji ke Google dan hanya boleh dijalankan dengan izin. Endpoint lokal membatasi tiga keberhasilan per proses server untuk semua tab dan browser, satu permintaan aktif dan delapan percobaan per menit. Reset demo tidak menghapus batas server. Restart atau instans baru memulai hitungan baru. Simpan mode gambar berbayar nonaktif. Sebelum pembukaan publik, terapkan pembatasan kuota proyek, autentikasi dan limit persisten lintas instans. Kode akses server hanya untuk demo terbatas.

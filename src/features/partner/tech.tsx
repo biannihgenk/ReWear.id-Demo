@@ -166,7 +166,13 @@ export function TechPack({ order: o }: { order: Order }) {
       </div>
       <p>{conceptInfo(o.concept)?.detail}</p>
       <p>
-        {[...o.concept.changes, o.concept.note, o.note]
+        {[
+          ...o.concept.changes,
+          o.concept.finish,
+          o.concept.prediction?.analysis,
+          o.concept.note,
+          o.note,
+        ]
           .filter(Boolean)
           .join(" · ")}
       </p>

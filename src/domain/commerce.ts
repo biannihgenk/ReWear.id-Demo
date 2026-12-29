@@ -60,6 +60,30 @@ export type Review = {
   comment: string;
   at: number;
 };
+export type Message = {
+  id: string;
+  at: number;
+  partner: boolean;
+  text: string;
+};
+export function validMessages(messages: Message[] | undefined) {
+  return (
+    messages === undefined ||
+    (Array.isArray(messages) &&
+      messages.every(
+        (m) =>
+          m &&
+          typeof m.id === "string" &&
+          !!m.id &&
+          typeof m.partner === "boolean" &&
+          Number.isSafeInteger(m.at) &&
+          typeof m.text === "string" &&
+          !!m.text.trim() &&
+          m.text.length <= 500,
+      ) &&
+      new Set(messages.map((m) => m.id)).size === messages.length)
+  );
+}
 export type Order = Checkout & {
   buyerId: string;
   buyerName?: string;
@@ -69,6 +93,7 @@ export type Order = Checkout & {
   measurements: Measurements | null;
   quote: ReturnType<typeof quote>;
   payment: { id: string; amount: number; at: number; simulated: true };
+  messages?: Message[];
   events: OrderEvent[];
   status: Status;
   settlement?: {
@@ -404,6 +429,7 @@ function validCheckout(d: Checkout) {
 }
 function validOrder(o: Order) {
   return (
+    validMessages(o.messages) &&
     validCheckout(o) &&
     o.concept?.id === o.conceptId &&
     !!conceptInfo(o.concept) &&
