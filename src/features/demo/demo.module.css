@@ -16,6 +16,8 @@
   overflow: hidden;
   border-radius: var(--radius-panel);
   background: var(--color-sand);
+  border: 1px solid rgb(25 79 69 / 10%);
+  box-shadow: var(--shadow-raised);
 }
 .art img {
   width: 100%;
@@ -26,13 +28,15 @@
   align-items: center;
   gap: 1rem;
   padding: 1rem;
-  background: var(--color-surface);
+  background: rgb(255 255 255 / 90%);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--color-line);
   box-shadow: var(--shadow-panel);
   border-radius: var(--radius-panel);
   transition:
     box-shadow var(--duration-shift),
     border-color var(--duration-shift),
+    background var(--duration-shift),
     transform var(--duration-press) var(--ease-touch);
 }
 .row:active {
@@ -40,6 +44,7 @@
 }
 @media (hover: hover) {
   .row:hover {
+    background: var(--color-surface);
     border-color: var(--color-teal);
     box-shadow: var(--shadow-raised);
     transform: translateY(-2px);

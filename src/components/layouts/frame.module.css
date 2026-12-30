@@ -1,3 +1,10 @@
+.demoShell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
 .frame {
   --gutter: clamp(1rem, 5vw, 3rem);
   max-width: 70rem;
@@ -29,7 +36,21 @@
   transform: translate(-3.38%, -14.66%);
 }
 @media (min-width: 48rem) {
-  .frame {
+  .demoShell {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  .demoShell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+.frame {
     padding-block: 2rem 5rem;
   }
 }

@@ -2,17 +2,27 @@
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { DemoBackdrop } from "@/features/demo/demo-backdrop";
 import styles from "./frame.module.css";
 
 export function AppFrame({ children }: { children: React.ReactNode }) {
-  if (["/buyer", "/partner", "/admin"].includes(usePathname()))
+  const pathname = usePathname();
+  if (["/buyer", "/partner", "/admin"].includes(pathname))
     return <>{children}</>;
-  return (
+  const isDemo = pathname === "/demo";
+  const frame = (
     <div className={styles.frame}>
       <header className="flex items-center justify-between gap-3">
         <BrandLink />
       </header>
       <main className={styles.content}>{children}</main>
+    </div>
+  );
+  if (!isDemo) return frame;
+  return (
+    <div className={styles.demoShell}>
+      <DemoBackdrop />
+      {frame}
     </div>
   );
 }
