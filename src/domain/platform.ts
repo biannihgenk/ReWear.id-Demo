@@ -47,6 +47,7 @@ export type Log = {
   actor: string;
 };
 export type Platform = {
+  catalogEdition?: 7;
   version: 1;
   created: number;
   buyers: Customer[];
@@ -81,7 +82,7 @@ export const findTemplate = (c: Commerce, id: string) =>
   templates(c).find((t) => t.id === id);
 export const visible = (s: Buyer) =>
   templates(s.commerce).filter((t) => t.published || s.owned.includes(t.id));
-export const conceptInfo = (concept: Order["concept"]) =>
+export const conceptInfo = (concept: Order["concept"]): Design =>
   concept.spec ?? catalog.find((t) => t.id === concept.design)!;
 export function customers(s: Buyer) {
   return platform(s.commerce).buyers.map((b, i) =>

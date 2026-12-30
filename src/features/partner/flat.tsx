@@ -2,6 +2,36 @@ import type { Concept } from "@/domain/buyer";
 import { brief } from "@/domain/production";
 import { conceptInfo } from "@/domain/platform";
 const sets: Record<string, string[]> = {
+  Celana: [
+    "M22 8H78L87 98H57L50 41 43 98H13Z",
+    "M22 16H78M50 16V41M21 32L34 16M66 16L79 32",
+    "M22 25H78M30 28H45V40H30ZM55 28H70V40H55Z",
+  ],
+  Gaun: [
+    "M34 7L24 13 31 40 9 96Q50 103 91 96L69 40 76 13 66 7Q50 25 34 7Z",
+    "M31 40H69M50 16V100M40 40L27 97M60 40L73 97",
+    "M31 40H69M50 10V40",
+  ],
+  Topi: [
+    "M21 29Q50 20 79 29L85 58 98 77Q50 90 2 77L15 58Z",
+    "M15 58Q50 67 85 58M10 67Q50 77 90 67",
+    "M15 58Q50 67 85 58M50 25V63",
+  ],
+  Cape: [
+    "M40 8H60L78 21 98 85Q50 102 2 85L22 21Z",
+    "M50 8V93M22 21L50 36 78 21",
+    "M16 37Q50 46 84 37",
+  ],
+  Celemek: [
+    "M30 10H70L77 41 87 43V96H13V43L23 41Z",
+    "M13 43H87M23 55H77V75H23ZM50 55V75",
+    "M30 10L87 43M70 10L13 43",
+  ],
+  Jumpsuit: [
+    "M32 8H68L94 28 80 39 72 30 82 97H57L50 60 43 97H18L28 30 20 39 6 28Z",
+    "M26 44H74M50 8V60M34 16H44V27H34Z",
+    "M26 44H74M50 8V44",
+  ],
   Jaket: [
     "M32 12L14 21 2 85 17 90 26 43V99H74V43L83 90 98 85 86 21 68 12 59 9Q50 20 41 9Z",
     "M26 33H74M50 15V99M30 42h15v13H30ZM55 42h15v13H55ZM26 92H74M32 12L42 28 50 15 58 28 68 12",
@@ -34,6 +64,14 @@ const sets: Record<string, string[]> = {
   ],
 };
 const panels: Record<string, string> = {
+  Celana:
+    "M8 9H92V16H8ZM14 22H40L46 44 40 46V94H9ZM60 22H86L91 94H60V46L54 44Z",
+  Gaun: "M12 5L26 13 40 5V34H12ZM60 5H88V34H60ZM12 40H40L48 96H4ZM60 40H88L96 96H52Z",
+  Topi: "M27 26a22 19 0 1 0 44 0a22 19 0 1 0 -44 0M5 52H95V67H5ZM7 74Q50 89 93 74L98 89Q50 105 2 89Z",
+  Celemek: "M22 12H55L70 45V93H7V45ZM76 8H83V95H76ZM89 8H96V95H89Z",
+  Cape: "M8 17H25L45 85H8ZM63 17H75L98 85H48Z",
+  Jumpsuit:
+    "M10 10H41V39H10ZM59 10H90V39H59ZM14 45H40L47 59 40 60V95H8ZM60 45H86L92 95H60V60L53 59Z",
   Tas: "M5 28h40v45H5ZM55 28h40v45H55ZM5 79h90v9H5ZM5 12h90v4H5ZM5 19h90v4H5Z",
   Rok: "M3 15H97V23H3ZM13 29H26L36 91H3ZM44 29H56L65 91H35ZM74 29H87L97 91H64Z",
   Jaket:
@@ -55,7 +93,8 @@ export function Flat({
   length?: number;
 }) {
   const b = brief(c, null),
-    category = conceptInfo(c).category,
+    kind = conceptInfo(c).category,
+    category = kind === "Blazer" || kind === "Rajut" ? "Jaket" : kind,
     paths = sets[category] ?? sets.Atasan!;
   const palette: Record<string, string> = {
     Indigo: "#8ca6c4",
@@ -78,7 +117,7 @@ export function Flat({
       aria-label={
         ["", "Tampak depan", "Tampak belakang", "Panel konseptual"][face] +
         " " +
-        category
+        kind
       }
     >
       <g

@@ -1,4 +1,19 @@
-export const categories = ["Jaket", "Atasan", "Rompi", "Tas", "Rok"] as const;
+export const categories = [
+  "Jaket",
+  "Atasan",
+  "Rompi",
+  "Tas",
+  "Rok",
+  "Celana",
+  "Gaun",
+  "Blazer",
+  "Kaos",
+  "Rajut",
+  "Topi",
+  "Celemek",
+  "Cape",
+  "Jumpsuit",
+] as const;
 export const fields = [
   "garment",
   "title",

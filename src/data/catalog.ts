@@ -1,3 +1,5 @@
+import { additions } from "./collection.ts";
+import { ateliers } from "./ateliers.ts";
 export const catalog = [
   {
     id: "kawung",
@@ -89,8 +91,12 @@ export const catalog = [
     detail:
       "Tutup bagian sweater yang bernoda dengan perca bersulam daun. Jahit tepi panel menggunakan benang kontras.",
   },
+  ...additions,
 ] as const;
 export type Design = {
+  source?: string;
+  tip?: string;
+  complexity?: string;
   id: string;
   title: string;
   category: string;
@@ -101,8 +107,8 @@ export type Design = {
 };
 export const designById = (id: string) =>
   catalog.find((item) => item.id === id);
-export const looks = ["ikat", "boro", "sage", "skirt"];
-export const makers = [
+export { looks } from "./editorial.ts";
+export const makers: Maker[] = [
   {
     id: "sari",
     material: "Batik",
@@ -175,8 +181,11 @@ export const makers = [
     days: "4–7",
     sponsor: false,
   },
+  ...ateliers,
 ];
-export type Maker = (typeof makers)[number];
+export type Maker = Omit<(typeof ateliers)[number], "reviews"> & {
+  reviews?: (typeof ateliers)[number]["reviews"];
+};
 export const makerById = (id: string) => makers.find((item) => item.id === id);
 export const samples = [
   { id: "jaket", label: "Jaket denim" },
@@ -189,7 +198,16 @@ export const samples = [
   { id: "old-vest", label: "Blazer arang" },
 ];
 export const materials = ["Batik", "Tenun", "Denim", "Katun"];
-export const styles = ["Kasual", "Streetwear", "Minimalis", "Romantis"];
+export const styles = [
+  "Kasual",
+  "Streetwear",
+  "Minimalis",
+  "Romantis",
+  "Artisan",
+  "Heritage",
+  "Vintage",
+  "Tailoring",
+];
 export const changes = [
   "Potong pendek",
   "Tambah saku",

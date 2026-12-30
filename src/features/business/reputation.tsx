@@ -1,3 +1,4 @@
+import { makerById, designById } from "@/data/catalog";
 import { Art } from "../buyer/shared";
 import Link from "next/link";
 import { useState } from "react";
@@ -76,6 +77,7 @@ export function Reviews({
   const { c } = useCommerce();
   const maker = useStudio();
   const stats = rating(maker, c);
+  const archive = makerById(makerId)?.reviews ?? [];
   const orders = makerOrders(c, makerId)
     .filter((o) => o.review)
     .sort((a, b) => b.review!.at - a.review!.at);
@@ -97,7 +99,19 @@ export function Reviews({
       {orders.map((o) => (
         <Review key={o.id} o={o} partner={partner} />
       ))}
-      {!orders.length && <p className="hint">Belum ada ulasan.</p>}
+      {archive.map((r) => (
+        <article className="testimonial" key={r.design}>
+          <strong>
+            <Star weight="fill" />
+            {r.stars}/5 · {r.buyer}
+          </strong>
+          <small>{designById(r.design)?.title} · Ulasan demo</small>
+          <p>{r.comment}</p>
+        </article>
+      ))}
+      {!orders.length && !archive.length && (
+        <p className="hint">Belum ada ulasan.</p>
+      )}
     </>
   );
 }

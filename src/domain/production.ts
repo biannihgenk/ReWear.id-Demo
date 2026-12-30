@@ -30,6 +30,62 @@ export function correct(o: Order, revision: number, a: Adjustment): Order {
   return { ...o, specs: [...(o.specs ?? []), a] };
 }
 const recipes: Record<string, string[]> = {
+  Celana: [
+    "Kaki depan dan belakang berpasangan, ban pinggang",
+    "Jaga garis tengah dan panjang pesak.",
+    "Satukan pesak, sisi dalam dan luar sebelum ban pinggang.",
+    "Uji langkah dan kenyamanan duduk.",
+    "Sedang",
+  ],
+  Gaun: [
+    "Badan depan dan belakang, rok dan pelapis leher",
+    "Selaraskan garis pinggang kedua bagian.",
+    "Tutup kupnat, satukan bahu dan sambung rok.",
+    "Periksa jatuh rok saat melangkah.",
+    "Tinggi",
+  ],
+  Blazer: [
+    "Muka, lapel, punggung, lengan dan furing",
+    "Cadangkan bahan lapel dan lapisan.",
+    "Bentuk kupnat, stabilkan lapel dan pasang furing.",
+    "Uji jatuh bahu dan posisi kancing.",
+    "Tinggi",
+  ],
+  Rajut: [
+    "Badan, lengan, rib dan manset",
+    "Kunci tepi sebelum menggunting.",
+    "Sambung dengan tusuk lentur dan rapikan rib.",
+    "Uji elastisitas dan benang lepas.",
+    "Tinggi",
+  ],
+  Topi: [
+    "Mahkota, dinding dan dua lapis pinggiran",
+    "Pilih bagian padat untuk pinggiran.",
+    "Sambung dinding ke mahkota lalu tindas pinggiran.",
+    "Uji lingkar kepala dan simetri tepi.",
+    "Sedang",
+  ],
+  Celemek: [
+    "Panel muka, tali silang dan saku",
+    "Pilih bagian tahan gesek untuk saku.",
+    "Kelim tepi dan jahit silang tali.",
+    "Uji panjang tali dan jangkauan saku.",
+    "Ringan",
+  ],
+  Cape: [
+    "Dua panel depan, punggung dan kerah",
+    "Jaga kelepak bahu tetap utuh.",
+    "Satukan bahu dan lapisi bukaan lengan.",
+    "Uji gerak tangan.",
+    "Tinggi",
+  ],
+  Jumpsuit: [
+    "Badan depan dan belakang, kaki, lengan dan sabuk",
+    "Sisakan kelonggaran di pesak.",
+    "Sambung kaki, lalu badan di pinggang.",
+    "Uji duduk dan panjang badan.",
+    "Tinggi",
+  ],
   Tas: [
     "Dua bidang badan, gusset alas dan sepasang tali",
     "Petakan bidang terbesar ke badan tas, gunakan bagian kuat untuk tali dan alas.",
@@ -66,42 +122,56 @@ const recipes: Record<string, string[]> = {
     "Ringan",
   ],
 };
+const lengths: Record<string, number> = {
+  Celana: 94,
+  Gaun: 112,
+  Cape: 56,
+  Topi: 15,
+  Celemek: 82,
+  Jumpsuit: 142,
+};
 export function brief(c: Concept, size: Measurements | null, a?: Adjustment) {
   const item = conceptInfo(c),
     k = item.category,
     r = recipes[k] ?? recipes.Atasan!,
     ai = c.prediction?.advice;
   const bag = k === "Tas",
-    skirt = k === "Rok",
+    skirt = k === "Rok" || k === "Celana",
     short =
       c.cut === "Crop" ||
       c.changes.includes("Potong pendek") ||
       /crop|pendek|bolero/i.test([item.title, c.finish, c.note].join(" "));
   const width =
     a?.width ??
-    (bag
-      ? 38
-      : skirt
-        ? (size?.waist ?? 74) / 2
-        : (size?.chest ?? 92) / 2 +
-          (c.cut === "Longgar" ? 8 : c.cut === "Pas badan" ? 2 : 4));
+    (k === "Topi"
+      ? 29
+      : bag
+        ? 38
+        : skirt
+          ? (size?.waist ?? 74) / 2
+          : (size?.chest ?? 92) / 2 +
+            (c.cut === "Longgar" ? 8 : c.cut === "Pas badan" ? 2 : 4));
   const length =
-    a?.length ?? (bag ? 34 : short ? 48 : skirt ? 68 : k === "Rompi" ? 56 : 62);
+    a?.length ??
+    lengths[k] ??
+    (bag ? 34 : short ? 48 : skirt ? 68 : k === "Rompi" ? 56 : 62);
   const dimensions: Record<string, number> = {
     "Lebar datar": width,
     Panjang: length,
   };
-  if (bag) Object.assign(dimensions, { Tali: 54, Alas: 9 });
+  if (k === "Topi") dimensions["Lingkar kepala acuan"] = 58;
+  else if (bag) Object.assign(dimensions, { Tali: 54, Alas: 9 });
   else if (skirt) dimensions["Lingkar pinggang"] = size?.waist ?? 74;
   else {
     dimensions["Lingkar dada"] = size?.chest ?? 92;
-    if (k !== "Rompi") dimensions["Panjang lengan"] = size?.sleeve ?? 56;
+    if (!["Rompi", "Cape", "Celemek", "Gaun"].includes(k))
+      dimensions["Panjang lengan"] = size?.sleeve ?? 56;
   }
   return {
     width,
     length,
     dimensions,
-    complexity: ai?.complexity ?? r[4],
+    complexity: ai?.complexity ?? item.complexity ?? r[4],
     qc: r[3],
     details: {
       Transformasi: ai?.modifications ?? item.detail,
@@ -110,7 +180,7 @@ export function brief(c: Concept, size: Measurements | null, a?: Adjustment) {
           .filter(Boolean)
           .join(" · ") || "Pertahankan warna asal, cocokkan aksen pada foto.",
       "Bahan asal & pemetaan": [
-        ai?.reuse ?? (c.example ? item.detail : r[1]),
+        ai?.reuse ?? item.source ?? (c.example ? item.detail : r[1]),
         c.retain && "Pertahankan " + c.retain,
       ]
         .filter(Boolean)

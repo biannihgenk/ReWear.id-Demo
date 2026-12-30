@@ -551,9 +551,13 @@ export function validCommerce(value: unknown): value is Commerce {
 }
 export function rating(maker: Maker, c: Commerce) {
   const reviews = c.orders.filter((o) => o.makerId === maker.id && o.review);
-  const count = reviews.length;
+  const archive = maker.reviews ?? [];
+  const count = reviews.length + archive.length;
   const stars = count
-    ? reviews.reduce((sum, o) => sum + o.review!.stars, 0) / count
+    ? reviews.reduce(
+        (sum, o) => sum + o.review!.stars,
+        archive.reduce((n, r) => n + r.stars, 0),
+      ) / count
     : 0;
   return {
     stars,

@@ -1,3 +1,4 @@
+import { stories, collections } from "@/data/editorial";
 import { newId } from "@/domain/id";
 import { conceptInfo } from "@/domain/platform";
 import Link from "next/link";
@@ -26,6 +27,7 @@ export function Catalog() {
   const makerParam = useMakerParam();
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [category, setCategory] = useState(params.get("category") ?? "Semua");
+  const [collection, setCollection] = useState(params.get("collection") ?? "");
   const [mode, setMode] = useState(
     params.get("mode") === "looks"
       ? "Inspirasi gaya"
@@ -35,11 +37,12 @@ export function Catalog() {
     const filters = new URLSearchParams({ view: "discover" });
     if (mode !== "Semua desain") filters.set("mode", mode);
     if (category !== "Semua") filters.set("category", category);
+    if (collection) filters.set("collection", collection);
     if (query) filters.set("q", query);
     const next = "?" + filters.toString() + makerParam;
     if (window.location.search !== next)
       window.history.replaceState(null, "", next);
-  }, [category, mode, query, makerParam]);
+  }, [category, mode, query, makerParam, collection]);
   const editorial = mode === "Inspirasi gaya";
   const { state } = useBuyer();
   const items = visible(state).filter((item) => {
@@ -51,7 +54,16 @@ export function Catalog() {
     )
       return false;
     if (category !== "Semua" && category !== item.category) return false;
+    const story = stories[item.id];
+    if (editorial && collection && story?.collection !== collection)
+      return false;
     const terms = [
+      story?.collection,
+      story?.title,
+      story?.styling,
+      item.source,
+      item.tip,
+      item.complexity,
       item.title,
       item.style,
       item.material,
@@ -67,6 +79,7 @@ export function Catalog() {
       .every((word) => terms.includes(word));
   });
   function reset() {
+    setCollection("");
     setQuery("");
     setCategory("Semua");
     setMode("Semua desain");
@@ -94,6 +107,7 @@ export function Catalog() {
             key={value}
             aria-pressed={value === mode}
             onClick={() => {
+              setCollection("");
               setMode(value);
               setCategory("Semua");
             }}
@@ -103,6 +117,19 @@ export function Catalog() {
           </button>
         ))}
       </div>
+      {editorial && (
+        <div className="chips" role="group" aria-label="Koleksi tematik">
+          {["", ...collections].map((name) => (
+            <button
+              key={name}
+              aria-pressed={collection === name}
+              onClick={() => setCollection(name)}
+            >
+              {name || "Semua koleksi"}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="section-head">
         <h2>
           {editorial ? "Inspirasi gaya" : "Template"}{" "}
@@ -148,7 +175,8 @@ export function Detail({ id }: { id: string }) {
       </Empty>
     );
   const access = hasAccess(state, item);
-  const look = looks.includes(item.id);
+  const story = stories[item.id];
+  const look = !!story;
   async function useTemplate() {
     if (!item) return;
     const next = await update((s) => selectTemplate(s, item));
@@ -175,6 +203,34 @@ export function Detail({ id }: { id: string }) {
         </p>
         <h2>{item.title}</h2>
         <p>{item.detail}</p>
+        {story && (
+          <p>
+            <strong>
+              {story.title} · {story.collection}
+            </strong>
+            <br />
+            {story.styling}
+          </p>
+        )}
+        {item.source && (
+          <details>
+            <summary>Transformasi · {item.complexity}</summary>
+            <div className="compare">
+              <figure>
+                <Art id={"old-" + item.id} alt={item.source} />
+                <figcaption>Sebelum</figcaption>
+              </figure>
+              <figure>
+                <Art template id={item.id} alt={item.title} />
+                <figcaption>Sesudah</figcaption>
+              </figure>
+            </div>
+            <p>
+              {item.source} · {item.material}
+            </p>
+            <p>{item.tip}</p>
+          </details>
+        )}
         {access ? (
           <Button onClick={useTemplate}>
             <Sparkle size={20} aria-hidden />
@@ -221,8 +277,14 @@ export function Detail({ id }: { id: string }) {
           .filter((c) => c.published && c.id !== item.id)
           .sort(
             (a, b) =>
+              Number(
+                !!story && stories[b.id]?.collection === story.collection,
+              ) -
+                Number(
+                  !!story && stories[a.id]?.collection === story.collection,
+                ) ||
               Number(b.category === item.category) -
-              Number(a.category === item.category),
+                Number(a.category === item.category),
           )
           .slice(0, 2)
           .map((c) => (

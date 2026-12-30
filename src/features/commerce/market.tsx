@@ -145,6 +145,7 @@ export function Marketplace({ id }: { id: string }) {
         [
           m.name,
           m.area,
+          m.bio,
           m.skill,
           m.material,
           ...m.portfolio.map((key) => designById(key)?.title),
@@ -226,23 +227,33 @@ export function Marketplace({ id }: { id: string }) {
         <input
           aria-label="Cari penjahit"
           type="search"
-          placeholder="Cari nama, layanan, atau lokasi"
+          placeholder="Cari penjahit atau layanan"
           value={query}
           onChange={(e) => filter("q", e.target.value)}
         />
       </div>
       <div className="chips">
-        {["Semua", "Batik", "Denim", "Sulam", "Rajut", "Tenun", "Blazer"].map(
-          (key) => (
-            <button
-              key={key}
-              aria-pressed={category === key}
-              onClick={() => filter("specialty", key)}
-            >
-              {key}
-            </button>
-          ),
-        )}
+        {[
+          "Semua",
+          "Batik",
+          "Denim",
+          "Sulam",
+          "Rajut",
+          "Tenun",
+          "Blazer",
+          "Permak",
+          "Gaun",
+          "Tas",
+          "Patchwork",
+        ].map((key) => (
+          <button
+            key={key}
+            aria-pressed={category === key}
+            onClick={() => filter("specialty", key)}
+          >
+            {key}
+          </button>
+        ))}
       </div>
       <div className="filters">
         <select

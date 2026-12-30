@@ -4,6 +4,7 @@ import { closed, buyerOrders } from "@/domain/commerce";
 import Link from "next/link";
 import { recommend } from "@/domain/buyer";
 import { verified, visible } from "@/domain/platform";
+import { stories } from "@/data/editorial";
 import { looks } from "@/data/catalog";
 import { MakerRow } from "../commerce/market";
 import { OrderRow } from "../commerce/common";
@@ -86,12 +87,18 @@ export function Home() {
             .filter((id) =>
               visible(state).some((t) => t.id === id && t.published),
             )
+            .sort(
+              (a, b) =>
+                Number(b === latest?.design) - Number(a === latest?.design) ||
+                Number(state.saved.includes(b)) -
+                  Number(state.saved.includes(a)),
+            )
             .slice(0, 2)
             .map((id) => (
               <Link key={id} href={route("detail", id)}>
                 <Art id={"look-" + id} />
                 <strong>
-                  {id === "ikat" ? "Sentuhan tenun" : "Denim sehari-hari"}
+                  {stories[id]?.title}
                   <ArrowRight aria-hidden />
                 </strong>
               </Link>

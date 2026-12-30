@@ -1,3 +1,4 @@
+import { catalog } from "../src/data/catalog.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -24,7 +25,10 @@ try {
   await page.getByLabel("Cari desain").fill("zzzz");
   await button("Hapus filter").click();
   await page.getByLabel("Kategori").selectOption("Jaket");
-  assert.equal(await page.locator(".design-card").count(), 1);
+  assert.equal(
+    await page.locator(".design-card").count(),
+    catalog.filter((d) => d.category === "Jaket").length,
+  );
   await button("Simpan Jaket Crop Kawung").click();
   await visible("Disimpan ke koleksi");
   await button("Premium").click();

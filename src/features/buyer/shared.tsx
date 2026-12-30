@@ -1,3 +1,4 @@
+import { stories } from "@/data/editorial";
 import { Flat } from "../partner/flat";
 import Image from "next/image";
 import Link from "next/link";
@@ -138,10 +139,10 @@ export function DesignCard({
         <div className="photo">
           <Art template id={(look ? "look-" : "") + item.id} />
         </div>
-        <h3>{item.title}</h3>
+        <h3>{look ? (stories[item.id]?.title ?? item.title) : item.title}</h3>
         <div className="meta">
           {look ? (
-            item.style + " · " + item.material
+            (stories[item.id]?.collection ?? item.style) + " · " + item.material
           ) : item.price > 0 ? (
             <>
               <CrownSimple size={16} weight="fill" aria-hidden />

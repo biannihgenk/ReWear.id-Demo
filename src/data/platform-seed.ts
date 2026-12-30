@@ -1,3 +1,5 @@
+import { additions } from "./collection.ts";
+import { ateliers } from "./ateliers.ts";
 import { plans, businessRules } from "../config/business.ts";
 import { day } from "../domain/business.ts";
 import type { Buyer } from "../domain/buyer.ts";
@@ -13,7 +15,27 @@ import { makers } from "./catalog.ts";
 export function initializePlatform(s: Buyer | null, now: number): Buyer | null {
   if (!s) return null;
   const c = s.commerce;
-  if (c.platform !== undefined) return validPlatform(c.platform) ? s : null;
+  if (c.platform !== undefined) {
+    const saved = c.platform;
+    if (saved?.catalogEdition === 7) return validPlatform(saved) ? s : null;
+    if (!Array.isArray(saved?.templates) || !saved.curation) return null;
+    const ids = new Set(saved.templates.map((t) => t?.id));
+    const added = additions
+      .filter((t) => !ids.has(t.id))
+      .map((t) => ({ ...t, published: true, revision: 0 }));
+    const curation = { ...saved.curation };
+    for (const m of ateliers)
+      if (!Object.hasOwn(curation, m.id)) curation[m.id] = "verified";
+    const upgraded: Platform = {
+      ...saved,
+      catalogEdition: 7,
+      curation,
+      templates: [...saved.templates, ...added],
+    };
+    return validPlatform(upgraded)
+      ? { ...s, commerce: { ...c, platform: upgraded } }
+      : null;
+  }
   const list = templates(c);
   const ids = [...new Set([primaryBuyer, ...c.orders.map((o) => o.buyerId)])];
   const sales: Sale[] = [];
@@ -66,6 +88,7 @@ export function initializePlatform(s: Buyer | null, now: number): Buyer | null {
     };
   });
   const p: Platform = {
+    catalogEdition: 7,
     version: 1,
     created: now,
     buyers,

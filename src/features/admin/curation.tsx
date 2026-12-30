@@ -167,6 +167,15 @@ export function Studio() {
       </Panel>
       <div className="adm-grid">
         <Panel title="Ulasan">
+          {m.reviews?.map((r) => (
+            <article key={r.design}>
+              <strong>
+                {r.stars}/5 · {r.buyer}
+              </strong>{" "}
+              {r.comment}
+              <small>Ulasan demo · {designById(r.design)?.title}</small>
+            </article>
+          ))}
           {w.jobs.map(
             (o) =>
               o.review && (

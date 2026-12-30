@@ -29,7 +29,11 @@ export async function buyerTransaction(edit?: Edit) {
         return;
       }
       result = edit ? edit(state) : state;
-      if (!read.result?.commerce?.communicationVersion || result !== state)
+      if (
+        read.result?.commerce?.platform?.catalogEdition !== 7 ||
+        !read.result?.commerce?.communicationVersion ||
+        result !== state
+      )
         profiles.put(result, "buyer");
     };
     transaction.oncomplete = () => {

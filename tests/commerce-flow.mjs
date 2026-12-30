@@ -1,3 +1,4 @@
+import { makers } from "../src/data/catalog.ts";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
@@ -58,7 +59,10 @@ try {
   await visit("Lihat penjahit lokal");
   await page.getByLabel("Cari penjahit").fill("zzzz");
   await tap("Atur ulang filter", "Denim");
-  assert.equal(await page.locator(".maker-row").count(), 1);
+  assert.equal(
+    await page.locator(".maker-row").count(),
+    makers.filter((m) => m.skill.includes("Denim")).length,
+  );
   await tap("Semua");
   await page.getByLabel("Urutkan mitra").selectOption("Harga terendah");
   assert.match(
